@@ -93,6 +93,37 @@ function AuthPage() {
     void navigate({ to: "/" });
   };
 
+  if (sentTo) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-ink p-0 sm:p-3">
+        <div className="flex h-dvh w-full max-w-[420px] flex-col items-center justify-center gap-4 bg-paper px-6 text-center shadow-[0_30px_60px_rgba(0,0,0,0.35)] sm:h-[min(94dvh,780px)] sm:rounded-[28px]">
+          <div className="flex size-16 items-center justify-center rounded-full bg-teal/10 text-[30px]">
+            ✉️
+          </div>
+          <h1 className="font-display text-[24px] font-semibold text-ink">Check your email</h1>
+          <p className="text-[14.5px] leading-relaxed text-ink-2">
+            We sent a confirmation link to <span className="font-semibold">{sentTo}</span>. Open it
+            to activate your account, then come back and sign in.
+          </p>
+          <p className="text-[12.5px] text-muted-foreground">
+            Nothing in your inbox? Wait a minute and look in your spam folder.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSentTo(null);
+              setMode("login");
+              setPassword("");
+            }}
+            className="mt-2 w-full rounded-xl bg-teal px-3 py-3.5 text-[15px] font-semibold text-primary-foreground"
+          >
+            Back to sign in
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh items-center justify-center bg-ink p-0 sm:p-3">
       <div className="flex h-dvh w-full max-w-[420px] flex-col overflow-hidden bg-paper shadow-[0_30px_60px_rgba(0,0,0,0.35)] sm:h-[min(94dvh,780px)] sm:rounded-[28px]">
