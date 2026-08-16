@@ -7,6 +7,8 @@ interface SetupScreenProps {
   onLevel: (l: Level) => void;
   onStartCall: () => void;
   onStartReading: () => void;
+  onSignOut: () => void;
+  userLabel: string;
 }
 
 export function SetupScreen({
@@ -16,6 +18,8 @@ export function SetupScreen({
   onLevel,
   onStartCall,
   onStartReading,
+  onSignOut,
+  userLabel,
 }: SetupScreenProps) {
   const ready = Boolean(lang && level);
 
@@ -86,8 +90,20 @@ export function SetupScreen({
           Li yon tèks byen fò
         </button>
         <p className="mt-1 text-center text-[12px] text-muted-foreground">
-          Gratis nèt. Ou pa bezwen kont.
+          Pwogrè w konsève nan kont ou.
         </p>
+        {userLabel && (
+          <p className="text-center text-[12px] text-muted-foreground">
+            Konekte kòm <span className="text-ink-2">{userLabel}</span>
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="mx-auto text-[12.5px] font-semibold text-signal underline underline-offset-2"
+        >
+          Dekonekte
+        </button>
       </div>
     </div>
   );

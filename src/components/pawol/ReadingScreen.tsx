@@ -19,7 +19,7 @@ interface ReadingScreenProps {
   item: ReadingText;
   onBack: () => void;
   onRetry: () => void;
-  onFinished: () => void;
+  onFinished: (score: number) => void;
 }
 
 export function ReadingScreen({
@@ -116,7 +116,7 @@ export function ReadingScreen({
     setStatuses(finalStatuses);
     const score = computeScore(finalStatuses);
     setResult({ score, comment: scoreComment(score) });
-    onFinished();
+    onFinished(score);
   };
 
   const readCount = statuses.filter((s) => s !== "pending").length;
