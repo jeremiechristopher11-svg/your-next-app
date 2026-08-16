@@ -3,6 +3,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  collectErrors,
+  signInSchema,
+  signUpSchema,
+  type FieldErrors,
+} from "@/lib/pawol/validation";
+
 
 const title = "Sign up for PaWòl — Keep your progress";
 const description =
