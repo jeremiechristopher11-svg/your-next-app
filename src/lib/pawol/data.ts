@@ -1,12 +1,19 @@
+import { workTexts } from "./texts/work";
+import { familyTexts } from "./texts/family";
+import { marketTexts } from "./texts/market";
+import { travelTexts } from "./texts/travel";
+import { communityTexts } from "./texts/community";
+import { dailyTexts } from "./texts/daily";
+import { storyTexts } from "./texts/story";
+import type { ReadingText } from "./types";
+
 export type Lang = "en";
 export type Level = "beginner" | "intermediate" | "advanced";
 
 export const DEFAULT_LANG: Lang = "en";
 
-export interface ReadingText {
-  title: string;
-  text: string;
-}
+export type { ReadingText };
+
 
 export const LEVELS: { value: Level; label: string; hint: string }[] = [
   { value: "beginner", label: "Beginner", hint: "I am just starting out" },
