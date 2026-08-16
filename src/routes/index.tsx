@@ -161,8 +161,31 @@ function PawolApp() {
   const passedCount = list.filter((_, i) => (scores[textKey(lang, level, i)] ?? 0) >= PASS_SCORE).length;
 
   const openMode = (mode: PracticeMode) => {
-    setOverlay(mode === "call" ? "call" : "textList");
+    setOverlay(mode === "call" ? "call" : mode === "peer" ? "peer" : "textList");
   };
+
+  if (overlay === "peer") {
+    return (
+      <PhoneFrame>
+        <TutorHeader
+          status={callStatus}
+          onBack={() => {
+            setCallStatus("Online");
+            setOverlay("none");
+          }}
+        />
+        <PeerCallScreen
+          myName={firstName || "Partner"}
+          onStatusChange={handleStatus}
+          onHangUp={() => {
+            setCallStatus("Online");
+            setOverlay("none");
+          }}
+        />
+      </PhoneFrame>
+    );
+  }
+
 
   if (overlay === "call") {
     return (
