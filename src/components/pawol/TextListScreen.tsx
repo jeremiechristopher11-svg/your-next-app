@@ -19,19 +19,19 @@ export function TextListScreen({ lang, level, completed, onBack, onOpen }: TextL
         <button
           type="button"
           onClick={onBack}
-          aria-label="Tounen"
+          aria-label="Back"
           className="flex size-8 items-center justify-center rounded-full text-ink-2 hover:bg-line/50"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
-        <h2 className="font-display text-[16px] font-semibold">Chwazi yon tèks</h2>
+        <h2 className="font-display text-[16px] font-semibold">Choose a text</h2>
       </div>
 
       <div className="scroll-soft flex-1 overflow-y-auto px-4 py-4">
         {list.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Poko gen tèks pou nivo sa a.</p>
+          <p className="text-sm text-muted-foreground">No texts yet for this level.</p>
         ) : (
           <div className="grid gap-2.5">
             {list.map((item, i) => {
@@ -59,7 +59,7 @@ export function TextListScreen({ lang, level, completed, onBack, onOpen }: TextL
                     {item.title}
                   </span>
                   <span className="mt-1 block text-[12px] text-muted-foreground">
-                    {unlocked ? `${item.text.slice(0, 46)}...` : "Fini tèks anvan an dabò"}
+                    {unlocked ? `${item.text.slice(0, 46)}...` : "Finish the previous text first"}
                   </span>
                 </button>
               );

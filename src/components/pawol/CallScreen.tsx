@@ -26,7 +26,7 @@ interface CallScreenProps {
 }
 
 function nowLabel() {
-  return new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 }
 
 export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreenProps) {
@@ -34,7 +34,7 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
   const [interim, setInterim] = useState("");
   const [typing, setTyping] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [callStatus, setCallStatus] = useState("Ap koute w...");
+  const [callStatus, setCallStatus] = useState("Listening...");
   const [barsMode, setBarsMode] = useState<"listening" | "speaking" | "paused">("listening");
 
   const askTutor = useServerFn(chatWithTutor);
@@ -67,12 +67,12 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
     (text: string) => {
       aiSpeakingRef.current = true;
       recognitionRef.current?.stop();
-      setCallStatus("Ap pale...");
+      setCallStatus("Speaking...");
       setBarsMode("speaking");
       speak(text, lang, level, () => {
         aiSpeakingRef.current = false;
         if (activeRef.current && !mutedRef.current) {
-          setCallStatus("Ap koute w...");
+          setCallStatus("Listening...");
           setBarsMode("listening");
           window.setTimeout(startListening, 200);
         }
@@ -97,7 +97,7 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
         setTyping(false);
         pushMessage({
           who: "theirs",
-          text: "Padon, gen yon ti pwoblèm koneksyon. Eseye ankò.",
+          text: "Sorry, there was a connection problem. Please try again.",
         });
       }
     },
@@ -138,10 +138,10 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
       };
       rec.onerror = (e) => {
         if (e.error === "no-speech" || e.error === "aborted") return;
-        setCallStatus("Pwoblèm mikwo, w ap eseye rekonekte...");
+        setCallStatus("Microphone issue, reconnecting...");
       };
     } else {
-      setCallStatus("Rekonesans vwa pa disponib sou navigatè sa a");
+      setCallStatus("Speech recognition is not available in this browser");
       setBarsMode("paused");
     }
 
@@ -176,10 +176,10 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
     mutedRef.current = next;
     if (next) {
       recognitionRef.current?.stop();
-      setCallStatus("Mikwo sou silans");
+      setCallStatus("Microphone muted");
       setBarsMode("paused");
     } else {
-      setCallStatus("Ap koute w...");
+      setCallStatus("Listening...");
       setBarsMode("listening");
       startListening();
     }
@@ -201,12 +201,12 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
         className="scroll-soft flex flex-1 flex-col gap-2.5 overflow-y-auto px-3.5 py-4"
       >
         <div className="mx-auto rounded-full bg-line/60 px-3 py-1 text-[11px] text-muted-foreground">
-          Jodi a
+          Today
         </div>
 
         {noRecognition && (
           <div className="mx-auto max-w-[85%] rounded-xl border border-signal/40 bg-paper-2 px-3 py-2 text-center text-[12px] text-signal">
-            Navigatè sa a pa sipòte mikwo otomatik. Eseye Chrome sou telefòn ou.
+            This browser does not support the automatic microphone. Try Chrome on your phone.
           </div>
         )}
 
@@ -227,14 +227,14 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
             </div>
             {m.correction && (
               <div className="mt-1.5 rounded-xl border-l-[3px] border-amber bg-amber-soft px-3 py-2 text-[12.5px] text-ink-2">
-                <b className="font-semibold">Ti korije:</b> {m.correction}
+                <b className="font-semibold">Quick fix:</b> {m.correction}
               </div>
             )}
             <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
               {m.who === "theirs" && (
                 <button
                   type="button"
-                  aria-label="Koute repons lan"
+                  aria-label="Play the reply"
                   onClick={() => say(m.text)}
                   className="flex size-[22px] items-center justify-center rounded-full bg-teal/12 text-teal"
                 >
@@ -274,7 +274,7 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
         <button
           type="button"
           onClick={toggleMute}
-          aria-label={muted ? "Retire silans" : "Mete an silans"}
+          aria-label={muted ? "Unmute" : "Mute"}
           className={`flex size-11 items-center justify-center rounded-full border-2 transition-colors ${
             muted ? "border-signal bg-signal text-paper-2" : "border-line bg-paper text-ink-2"
           }`}
@@ -310,7 +310,7 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
         <button
           type="button"
           onClick={hangUp}
-          aria-label="Fini konvèsasyon"
+          aria-label="End the conversation"
           className="flex size-11 items-center justify-center rounded-full bg-signal text-paper-2"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5 rotate-[135deg]">

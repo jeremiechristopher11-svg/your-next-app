@@ -33,7 +33,7 @@ export function ReadingScreen({
   const words = useMemo(() => item.text.split(/\s+/).filter(Boolean), [item.text]);
   const [statuses, setStatuses] = useState<WordStatus[]>(() => words.map(() => "pending"));
   const [listening, setListening] = useState(false);
-  const [status, setStatus] = useState("Peze mikwo a pou kòmanse li");
+  const [status, setStatus] = useState("Tap the mic to start reading");
   const [result, setResult] = useState<{ score: number; comment: string } | null>(null);
   const [showMistakes, setShowMistakes] = useState(false);
 
@@ -69,7 +69,7 @@ export function ReadingScreen({
       };
       rec.onerror = (e) => {
         if (e.error === "no-speech" || e.error === "aborted") return;
-        setStatus("Pwoblèm mikwo, eseye ankò");
+        setStatus("Microphone issue, please try again");
       };
     }
     return () => {
@@ -87,14 +87,14 @@ export function ReadingScreen({
   const toggleMic = useCallback(() => {
     const rec = recognitionRef.current;
     if (!rec) {
-      setStatus("Rekonesans vwa pa disponib sou navigatè sa a");
+      setStatus("Speech recognition is not available in this browser");
       return;
     }
     if (listeningRef.current) {
       listeningRef.current = false;
       setListening(false);
       rec.stop();
-      setStatus("Sispann. Peze ankò pou kontinye");
+      setStatus("Paused. Tap again to continue");
     } else {
       listeningRef.current = true;
       setListening(true);
@@ -104,7 +104,7 @@ export function ReadingScreen({
       } catch {
         /* déjà démarré */
       }
-      setStatus("M ap koute w li...");
+      setStatus("Listening to you read...");
     }
   }, [lang]);
 
@@ -132,7 +132,7 @@ export function ReadingScreen({
         <button
           type="button"
           onClick={onBack}
-          aria-label="Tounen"
+          aria-label="Back"
           className="flex size-8 items-center justify-center rounded-full text-ink-2 hover:bg-line/50"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
@@ -164,7 +164,7 @@ export function ReadingScreen({
             style={{ animation: "pawol-pop 0.2s ease-out" }}
           >
             <p className="text-[12px] uppercase tracking-wide text-muted-foreground">
-              Pwofesè {teacherFirstName} ba ou nòt
+              {teacherFirstName} scored your reading
             </p>
             <p className="mt-1 font-display text-[46px] font-semibold leading-none text-teal">
               {result.score}
@@ -177,7 +177,7 @@ export function ReadingScreen({
                 onClick={() => setShowMistakes((v) => !v)}
                 className="rounded-xl bg-ink px-3 py-2.5 text-[14px] font-semibold text-paper-2"
               >
-                Gade fòt ou yo
+                See your mistakes
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -185,14 +185,14 @@ export function ReadingScreen({
                   onClick={onRetry}
                   className="rounded-xl border-2 border-teal px-3 py-2.5 text-[14px] font-semibold text-teal-dark"
                 >
-                  Eseye ankò
+                  Try again
                 </button>
                 <button
                   type="button"
                   onClick={onBack}
                   className="rounded-xl border-2 border-amber bg-amber-soft px-3 py-2.5 text-[14px] font-semibold text-ink"
                 >
-                  Lòt tèks
+                  Other texts
                 </button>
               </div>
             </div>
@@ -203,11 +203,11 @@ export function ReadingScreen({
           <div className="mt-3 rounded-2xl border border-line bg-paper-2 px-4 py-4">
             {problems.length === 0 ? (
               <p className="text-center text-[13.5px] text-teal-dark">
-                Bravo! Ou li tout tèks la byen.
+                Great job! You read the whole text well.
               </p>
             ) : (
               <>
-                <h3 className="font-display text-[15px] font-semibold">Mo pou pratike</h3>
+                <h3 className="font-display text-[15px] font-semibold">Words to practice</h3>
                 <div className="mt-2 grid gap-1.5">
                   {problems.map((p, i) => (
                     <div
@@ -223,12 +223,12 @@ export function ReadingScreen({
                               : "bg-signal/12 text-signal"
                           }`}
                         >
-                          {p.s === "mispronounced" ? "mal pwononse" : "manke"}
+                          {p.s === "mispronounced" ? "mispronounced" : "missed"}
                         </span>
                       </span>
                       <button
                         type="button"
-                        aria-label={`Koute mo ${p.w}`}
+                        aria-label={`Play the word ${p.w}`}
                         onClick={() => speakWord(p.w, lang, level)}
                         className="flex size-7 items-center justify-center rounded-full bg-teal/12 text-teal"
                       >
@@ -250,10 +250,10 @@ export function ReadingScreen({
           <button
             type="button"
             onClick={finishReading}
-            aria-label="Fini li a"
+            aria-label="Finish reading"
             className="rounded-full border-2 border-line bg-paper px-3.5 py-2.5 text-[13px] font-semibold text-ink-2"
           >
-            Mwen fini
+            I'm done
           </button>
           <div className="flex flex-1 flex-col items-center gap-1.5">
             <div className="flex h-4 items-end gap-[3px]">
@@ -274,7 +274,7 @@ export function ReadingScreen({
           <button
             type="button"
             onClick={toggleMic}
-            aria-label={listening ? "Sispann li" : "Kòmanse li"}
+            aria-label={listening ? "Stop reading" : "Start reading"}
             className={`flex size-11 items-center justify-center rounded-full ${
               listening ? "bg-signal text-paper-2" : "bg-teal text-primary-foreground"
             }`}

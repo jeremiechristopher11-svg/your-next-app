@@ -5,7 +5,7 @@ export function textKey(lang: Lang, level: Level, index: number): string {
   return `${lang}|${level}|${index}`;
 }
 
-/** Charge tout tèks itilizatè a fini deja. */
+/** Loads every text the user has already finished. */
 export async function loadCompleted(userId: string): Promise<string[]> {
   const { data, error } = await supabase
     .from("reading_progress")
@@ -15,7 +15,7 @@ export async function loadCompleted(userId: string): Promise<string[]> {
   return data.map((row) => `${row.lang}|${row.level}|${row.text_index}`);
 }
 
-/** Anrejistre yon tèks fini ak nòt li. */
+/** Saves a finished text with its score. */
 export async function saveCompleted(
   userId: string,
   lang: Lang,
@@ -35,7 +35,7 @@ export async function saveCompleted(
   );
 }
 
-/** Kenbe lang ak nivo itilizatè a chwazi. */
+/** Persists the level the user selected. */
 export async function savePreferences(
   userId: string,
   lang: Lang | null,
