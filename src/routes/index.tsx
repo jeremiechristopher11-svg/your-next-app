@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
   component: PawolApp,
 });
 
-type Overlay = "none" | "call" | "textList" | "reading";
+type Overlay = "none" | "call" | "peer" | "textList" | "reading";
 
 function PawolApp() {
   const navigate = useNavigate();
