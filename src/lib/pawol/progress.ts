@@ -1,27 +1,63 @@
+import { supabase } from "@/integrations/supabase/client";
 import type { Lang, Level } from "./data";
-
-const STORAGE_KEY = "pawol.completedTexts.v1";
 
 export function textKey(lang: Lang, level: Level, index: number): string {
   return `${lang}|${level}|${index}`;
 }
 
-export function loadCompleted(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as string[]) : [];
-  } catch {
-    return [];
-  }
+/** Charge tout tèks itilizatè a fini deja. */
+export async function loadCompleted(userId: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("reading_progress")
+    .select("lang, level, text_index")
+    .eq("user_id", userId);
+  if (error || !data) return [];
+  return data.map((row) => `${row.lang}|${row.level}|${row.text_index}`);
 }
 
-export function saveCompleted(keys: string[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
-  } catch {
-    /* stockage indisponible : la progression reste en mémoire */
-  }
+/** Anrejistre yon tèks fini ak nòt li. */
+export async function saveCompleted(
+  userId: string,
+  lang: Lang,
+  level: Level,
+  index: number,
+  score: number,
+): Promise<void> {
+  await supabase.from("reading_progress").upsert(
+    {
+      user_id: userId,
+      lang,
+      level,
+      text_index: index,
+      score,
+    },
+    { onConflict: "user_id,lang,level,text_index" },
+  );
+}
+
+/** Kenbe lang ak nivo itilizatè a chwazi. */
+export async function savePreferences(
+  userId: string,
+  lang: Lang | null,
+  level: Level | null,
+): Promise<void> {
+  await supabase.from("profiles").upsert({
+    id: userId,
+    preferred_lang: lang,
+    preferred_level: level,
+  });
+}
+
+export async function loadPreferences(
+  userId: string,
+): Promise<{ lang: Lang | null; level: Level | null }> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("preferred_lang, preferred_level")
+    .eq("id", userId)
+    .maybeSingle();
+  return {
+    lang: (data?.preferred_lang as Lang | null) ?? null,
+    level: (data?.preferred_level as Level | null) ?? null,
+  };
 }
