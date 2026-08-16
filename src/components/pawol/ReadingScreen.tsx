@@ -86,6 +86,7 @@ export function ReadingScreen({
     }
     return () => {
       listeningRef.current = false;
+      if (finishTimerRef.current) window.clearTimeout(finishTimerRef.current);
       if (rec) {
         rec.onresult = null;
         rec.onend = null;
@@ -95,6 +96,7 @@ export function ReadingScreen({
       cancelSpeech();
     };
   }, [lang, words]);
+
 
   const toggleMic = useCallback(() => {
     const rec = recognitionRef.current;
