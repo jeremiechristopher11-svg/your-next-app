@@ -56,7 +56,7 @@ function AuthPage() {
         });
         if (err) throw err;
         if (!data.session) {
-          setNotice("We sent you a confirmation email. Please check your inbox.");
+          setSentTo(email);
         }
       } else {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
