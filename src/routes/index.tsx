@@ -59,13 +59,26 @@ function PawolApp() {
 
   useEffect(() => {
     if (!user) return;
-    const meta = user.user_metadata as { display_name?: string; full_name?: string; name?: string } | undefined;
-    const rawName = meta?.display_name ?? meta?.full_name ?? meta?.name ?? "";
-    const cleanName = rawName.trim().slice(0, 60);
-    // Never overwrite an existing name with null: only write when we have a real one.
-    void supabase.from("profiles").upsert(
-      cleanName.length >= 2 ? { id: user.id, display_name: cleanName } : { id: user.id },
-    );
+    const meta = user.user_metadata as
+      | { first_name?: string; last_name?: string; display_name?: string; full_name?: string; name?: string }
+      | undefined;
+    const clean = (v?: string) => {
+      const t = (v ?? "").trim().slice(0, 60);
+      return t.length >= 2 ? t : null;
+    };
+    const full = (meta?.display_name ?? meta?.full_name ?? meta?.name ?? "").trim();
+    const firstName = clean(meta?.first_name) ?? clean(full.split(/\s+/)[0]);
+    const lastName =
+      clean(meta?.last_name) ?? clean(full.split(/\s+/).slice(1).join(" "));
+    const displayName = clean(full) ?? clean([firstName, lastName].filter(Boolean).join(" "));
+
+    // Never overwrite existing values with null: only send the fields we actually have.
+    void supabase.from("profiles").upsert({
+      id: user.id,
+      ...(firstName ? { first_name: firstName } : {}),
+      ...(lastName ? { last_name: lastName } : {}),
+      ...(displayName ? { display_name: displayName } : {}),
+    });
     void loadCompleted(user.id).then(setCompleted);
     void loadPreferences(user.id).then((prefs) => {
       if (prefs.level && LEVELS.some((l) => l.value === prefs.level)) setLevel(prefs.level);

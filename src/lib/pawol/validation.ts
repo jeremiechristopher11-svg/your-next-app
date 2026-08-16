@@ -28,7 +28,8 @@ export const passwordSchema = z
   .regex(/[0-9]/, { message: "Password must contain at least one number." });
 
 export const signUpSchema = z.object({
-  name: nameSchema,
+  firstName: nameSchema,
+  lastName: nameSchema,
   email: emailSchema,
   password: passwordSchema,
 });
@@ -38,7 +39,7 @@ export const signInSchema = z.object({
   password: z.string().min(1, { message: "Please enter your password." }).max(72),
 });
 
-export type FieldErrors = Partial<Record<"name" | "email" | "password", string>>;
+export type FieldErrors = Partial<Record<"firstName" | "lastName" | "email" | "password", string>>;
 
 export function collectErrors(error: z.ZodError): FieldErrors {
   const out: FieldErrors = {};

@@ -33,7 +33,8 @@ function AuthPage() {
   const navigate = useNavigate();
   const { session, loading } = useAuth();
   const [mode, setMode] = useState<"signup" | "login">("signup");
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,7 +56,7 @@ function AuthPage() {
 
     const parsed =
       mode === "signup"
-        ? signUpSchema.safeParse({ name, email, password })
+        ? signUpSchema.safeParse({ firstName, lastName, email, password })
         : signInSchema.safeParse({ email, password });
     if (!parsed.success) {
       setFieldErrors(collectErrors(parsed.error));
@@ -66,13 +67,17 @@ function AuthPage() {
 
     setBusy(true);
     try {
-      if (mode === "signup" && "name" in clean) {
+      if (mode === "signup" && "firstName" in clean && "lastName" in clean) {
         const { data, error: err } = await supabase.auth.signUp({
           email: clean.email,
           password: clean.password,
           options: {
             emailRedirectTo: `${window.location.origin}/`,
-            data: { display_name: clean.name },
+            data: {
+              first_name: clean.firstName,
+              last_name: clean.lastName,
+              display_name: `${clean.firstName} ${clean.lastName}`,
+            },
           },
         });
         if (err) throw err;
@@ -184,25 +189,46 @@ function AuthPage() {
 
           <form onSubmit={submit} noValidate className="grid gap-3">
             {mode === "signup" && (
-              <label className="grid gap-1.5">
-                <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Your name
-                </span>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  autoComplete="name"
-                  maxLength={60}
-                  aria-invalid={!!fieldErrors.name}
-                  placeholder="e.g. Mirlande"
-                  className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
-                    fieldErrors.name ? "border-signal" : "border-line"
-                  }`}
-                />
-                {fieldErrors.name && (
-                  <span className="text-[12.5px] text-signal">{fieldErrors.name}</span>
-                )}
-              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="grid gap-1.5">
+                  <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    First name
+                  </span>
+                  <input
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    autoComplete="given-name"
+                    maxLength={60}
+                    aria-invalid={!!fieldErrors.firstName}
+                    placeholder="e.g. Mirlande"
+                    className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                      fieldErrors.firstName ? "border-signal" : "border-line"
+                    }`}
+                  />
+                  {fieldErrors.firstName && (
+                    <span className="text-[12.5px] text-signal">{fieldErrors.firstName}</span>
+                  )}
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Last name
+                  </span>
+                  <input
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    autoComplete="family-name"
+                    maxLength={60}
+                    aria-invalid={!!fieldErrors.lastName}
+                    placeholder="e.g. Pierre"
+                    className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                      fieldErrors.lastName ? "border-signal" : "border-line"
+                    }`}
+                  />
+                  {fieldErrors.lastName && (
+                    <span className="text-[12.5px] text-signal">{fieldErrors.lastName}</span>
+                  )}
+                </label>
+              </div>
             )}
 
             <label className="grid gap-1.5">
