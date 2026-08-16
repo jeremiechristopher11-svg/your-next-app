@@ -18,7 +18,9 @@ export type Database = {
         Row: {
           created_at: string
           display_name: string | null
+          first_name: string | null
           id: string
+          last_name: string | null
           preferred_lang: string | null
           preferred_level: string | null
           updated_at: string
@@ -26,7 +28,9 @@ export type Database = {
         Insert: {
           created_at?: string
           display_name?: string | null
+          first_name?: string | null
           id: string
+          last_name?: string | null
           preferred_lang?: string | null
           preferred_level?: string | null
           updated_at?: string
@@ -34,7 +38,9 @@ export type Database = {
         Update: {
           created_at?: string
           display_name?: string | null
+          first_name?: string | null
           id?: string
+          last_name?: string | null
           preferred_lang?: string | null
           preferred_level?: string | null
           updated_at?: string
