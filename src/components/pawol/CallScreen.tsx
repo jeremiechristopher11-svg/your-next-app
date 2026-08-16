@@ -29,6 +29,24 @@ function nowLabel() {
   return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 }
 
+function words(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s']/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/** Détecte quand le micro a simplement réentendu la voix du prof. */
+function isEchoOfTeacher(heard: string, spoken: string) {
+  if (!spoken) return false;
+  const h = words(heard);
+  const s = new Set(words(spoken));
+  if (h.length < 2) return false;
+  const overlap = h.filter((w) => s.has(w)).length / h.length;
+  return overlap >= 0.6;
+}
+
 export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreenProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [interim, setInterim] = useState("");
@@ -45,6 +63,8 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
   const activeRef = useRef(true);
   const mutedRef = useRef(false);
   const aiSpeakingRef = useRef(false);
+  const lastSpokenRef = useRef("");
+  const muteUntilRef = useRef(0);
 
   const nextId = () => ++idRef.current;
 
@@ -66,15 +86,25 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
   const say = useCallback(
     (text: string) => {
       aiSpeakingRef.current = true;
-      recognitionRef.current?.stop();
+      lastSpokenRef.current = text;
+      setInterim("");
+      // abort() (et non stop()) jette les résultats en cours : sinon la voix du
+      // prof captée par le micro finit dans les messages de l'utilisateur.
+      try {
+        recognitionRef.current?.abort();
+      } catch {
+        /* ignore */
+      }
       setCallStatus("Speaking...");
       setBarsMode("speaking");
       speak(text, lang, level, () => {
         aiSpeakingRef.current = false;
+        // petite garde après la fin de la voix (échos / fin de buffer)
+        muteUntilRef.current = Date.now() + 700;
         if (activeRef.current && !mutedRef.current) {
           setCallStatus("Listening...");
           setBarsMode("listening");
-          window.setTimeout(startListening, 200);
+          window.setTimeout(startListening, 700);
         }
       });
     },
@@ -115,6 +145,12 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
 
     if (rec) {
       rec.onresult = (event) => {
+        // Ignore tout ce qui arrive pendant que le prof parle (ou juste après) :
+        // c'est l'écho du haut-parleur, pas l'utilisateur.
+        if (aiSpeakingRef.current || Date.now() < muteUntilRef.current) {
+          setInterim("");
+          return;
+        }
         let interimText = "";
         let finalText = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -125,10 +161,12 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
           else interimText += chunk;
         }
         if (interimText) setInterim(interimText);
-        if (finalText.trim()) {
+        const said = finalText.trim();
+        if (said) {
           setInterim("");
-          pushMessage({ who: "mine", text: finalText.trim() });
-          void sendToTutor(finalText.trim());
+          if (isEchoOfTeacher(said, lastSpokenRef.current)) return;
+          pushMessage({ who: "mine", text: said });
+          void sendToTutor(said);
         }
       };
       rec.onend = () => {
