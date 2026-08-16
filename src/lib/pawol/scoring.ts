@@ -47,7 +47,9 @@ export function alignReading(targetWords: string[], transcript: string): Reading
     const nrw = normalizeWord(rw);
     if (!nrw) continue;
     let found = -1;
-    const windowEnd = Math.min(tPos + 4, targetWords.length);
+    // Wide window: recognition often lags or merges words when reading fast.
+    const windowEnd = Math.min(tPos + 10, targetWords.length);
+
 
     for (let i = tPos; i < windowEnd; i++) {
       if (normalizeWord(targetWords[i] ?? "") === nrw) {

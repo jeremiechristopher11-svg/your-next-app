@@ -41,6 +41,11 @@ export function ReadingScreen({
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const transcriptRef = useRef("");
   const listeningRef = useRef(false);
+  const alignRef = useRef<{ statuses: WordStatus[]; heard: (string | null)[] }>({
+    statuses: words.map(() => "pending"),
+    heard: words.map(() => null),
+  });
+  const finishTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const rec = createRecognition(recogLangMap[lang]);
@@ -48,17 +53,21 @@ export function ReadingScreen({
     if (rec) {
       rec.onresult = (event) => {
         let final = "";
+        let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const r = event.results[i];
-          if (r?.isFinal) final += `${r[0]?.transcript ?? ""} `;
+          const text = r?.[0]?.transcript ?? "";
+          if (r?.isFinal) final += `${text} `;
+          else interim += `${text} `;
         }
-        if (final) {
-          transcriptRef.current += final;
-          const aligned = alignReading(words, transcriptRef.current);
-          setStatuses(aligned.statuses);
-          setHeard(aligned.heard);
-        }
+        if (final) transcriptRef.current += final;
+        // Interim results are aligned too, so the highlight follows the reader live.
+        const aligned = alignReading(words, `${transcriptRef.current} ${interim}`);
+        alignRef.current = aligned;
+        setStatuses(aligned.statuses);
+        setHeard(aligned.heard);
       };
+
       rec.onend = () => {
         if (listeningRef.current) {
           window.setTimeout(() => {
@@ -77,6 +86,7 @@ export function ReadingScreen({
     }
     return () => {
       listeningRef.current = false;
+      if (finishTimerRef.current) window.clearTimeout(finishTimerRef.current);
       if (rec) {
         rec.onresult = null;
         rec.onend = null;
@@ -86,6 +96,7 @@ export function ReadingScreen({
       cancelSpeech();
     };
   }, [lang, words]);
+
 
   const toggleMic = useCallback(() => {
     const rec = recognitionRef.current;
@@ -114,13 +125,21 @@ export function ReadingScreen({
   const finishReading = () => {
     listeningRef.current = false;
     setListening(false);
+    // stop() lets the engine flush the last words it is still processing.
     recognitionRef.current?.stop();
-    const finalStatuses = statuses.map((s) => (s === "pending" ? "missed" : s)) as WordStatus[];
-    setStatuses(finalStatuses);
-    const score = computeScore(finalStatuses);
-    setResult({ score, comment: scoreComment(score) });
-    onFinished(score);
+    setStatus("Finishing... waiting for your last words");
+    if (finishTimerRef.current) window.clearTimeout(finishTimerRef.current);
+    finishTimerRef.current = window.setTimeout(() => {
+      const latest = alignRef.current.statuses;
+      const finalStatuses = latest.map((s) => (s === "pending" ? "missed" : s)) as WordStatus[];
+      setStatuses(finalStatuses);
+      setHeard(alignRef.current.heard);
+      const score = computeScore(finalStatuses);
+      setResult({ score, comment: scoreComment(score) });
+      onFinished(score);
+    }, 1800);
   };
+
 
   const readCount = statuses.filter((s) => s !== "pending").length;
   const progress = words.length ? (readCount / words.length) * 100 : 0;
