@@ -4,8 +4,8 @@ import { askTutor } from "./tutor.server";
 import type { Lang, Level } from "./data";
 
 const schema = z.object({
-  lang: z.enum(["en", "fr", "ht"]),
-  level: z.enum(["debutan", "entèmedyè", "avanse"]),
+  lang: z.enum(["en"]),
+  level: z.enum(["beginner", "intermediate", "advanced"]),
   history: z
     .array(
       z.object({
