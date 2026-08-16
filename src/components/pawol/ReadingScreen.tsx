@@ -125,13 +125,21 @@ export function ReadingScreen({
   const finishReading = () => {
     listeningRef.current = false;
     setListening(false);
+    // stop() lets the engine flush the last words it is still processing.
     recognitionRef.current?.stop();
-    const finalStatuses = statuses.map((s) => (s === "pending" ? "missed" : s)) as WordStatus[];
-    setStatuses(finalStatuses);
-    const score = computeScore(finalStatuses);
-    setResult({ score, comment: scoreComment(score) });
-    onFinished(score);
+    setStatus("Finishing... waiting for your last words");
+    if (finishTimerRef.current) window.clearTimeout(finishTimerRef.current);
+    finishTimerRef.current = window.setTimeout(() => {
+      const latest = alignRef.current.statuses;
+      const finalStatuses = latest.map((s) => (s === "pending" ? "missed" : s)) as WordStatus[];
+      setStatuses(finalStatuses);
+      setHeard(alignRef.current.heard);
+      const score = computeScore(finalStatuses);
+      setResult({ score, comment: scoreComment(score) });
+      onFinished(score);
+    }, 1800);
   };
+
 
   const readCount = statuses.filter((s) => s !== "pending").length;
   const progress = words.length ? (readCount / words.length) * 100 : 0;
