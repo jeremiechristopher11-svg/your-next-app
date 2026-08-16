@@ -9,6 +9,8 @@ import { CoursesScreen } from "@/components/pawol/CoursesScreen";
 import { StatsScreen } from "@/components/pawol/StatsScreen";
 import { ProfileScreen } from "@/components/pawol/ProfileScreen";
 import { CallScreen } from "@/components/pawol/CallScreen";
+import { PeerCallScreen } from "@/components/pawol/PeerCallScreen";
+
 import { TextListScreen } from "@/components/pawol/TextListScreen";
 import { ReadingScreen } from "@/components/pawol/ReadingScreen";
 import {
