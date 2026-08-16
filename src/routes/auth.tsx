@@ -189,8 +189,9 @@ function AuthPage() {
 
           <form onSubmit={submit} noValidate className="grid gap-3">
             {mode === "signup" && (
-              <div className="grid grid-cols-2 gap-2">
-                <label className="grid gap-1.5">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="grid min-w-0 gap-1.5">
+
                   <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
                     First name
                   </span>
