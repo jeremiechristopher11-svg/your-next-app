@@ -180,19 +180,22 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
       };
       rec.onend = () => {
         if (activeRef.current && !mutedRef.current && !aiSpeakingRef.current) {
-          window.setTimeout(startListening, 250);
+          window.setTimeout(startListening, 60);
         }
       };
       rec.onerror = (e) => {
         if (e.error === "no-speech" || e.error === "aborted") return;
         setCallStatus("Microphone issue, reconnecting...");
       };
+      // On ouvre le micro tout de suite : plus besoin d'attendre la fin du prof.
+      window.setTimeout(startListening, 50);
     } else {
       setCallStatus("Speech recognition is not available in this browser");
       setBarsMode("paused");
     }
 
-    say(greeting);
+    if (firstRun) say(greeting);
+
 
     return () => {
       activeRef.current = false;
