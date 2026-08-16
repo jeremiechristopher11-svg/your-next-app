@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { recogLangMap, tutorNames, type Lang, type Level, type ReadingText } from "@/lib/pawol/data";
+import {
+  recogLangMap,
+  tutorNames,
+  type Lang,
+  type Level,
+  type ReadingText,
+} from "@/lib/pawol/data";
 import {
   alignReading,
   computeScore,
@@ -99,7 +105,6 @@ export function ReadingScreen({
     };
   }, [lang, words]);
 
-
   const toggleMic = useCallback(() => {
     const rec = recognitionRef.current;
     if (!rec) {
@@ -144,7 +149,6 @@ export function ReadingScreen({
     }, 1400);
   };
 
-
   const readCount = statuses.filter((s) => s !== "pending").length;
   const progress = words.length ? (readCount / words.length) * 100 : 0;
   const teacherFirstName = tutorNames[lang].split(" ").slice(-1)[0];
@@ -161,7 +165,13 @@ export function ReadingScreen({
           aria-label="Back"
           className="flex size-8 items-center justify-center rounded-full text-ink-2 hover:bg-line/50"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            className="size-5"
+          >
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
@@ -323,7 +333,9 @@ export function ReadingScreen({
                   className="w-[3px] rounded-full bg-teal"
                   style={{
                     height: `${8 + (i % 3) * 4}px`,
-                    animation: listening ? `pawol-bar 0.9s ${i * 0.1}s infinite ease-in-out` : "none",
+                    animation: listening
+                      ? `pawol-bar 0.9s ${i * 0.1}s infinite ease-in-out`
+                      : "none",
                     opacity: listening ? 1 : 0.3,
                   }}
                 />
@@ -339,7 +351,13 @@ export function ReadingScreen({
               listening ? "bg-signal text-paper-2" : "bg-teal text-primary-foreground"
             }`}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="size-5"
+            >
               <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
               <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
               <line x1="12" y1="19" x2="12" y2="23" />
