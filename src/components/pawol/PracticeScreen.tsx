@@ -6,9 +6,10 @@ import describeImg from "@/assets/mode-describe.jpg";
 import debatesImg from "@/assets/mode-debates.jpg";
 import listeningImg from "@/assets/mode-listening.jpg";
 import levelTestImg from "@/assets/mode-level-test.jpg";
+import partnerImg from "@/assets/mode-partner.jpg";
 import { levelLabel, PASS_SCORE, type Level } from "@/lib/pawol/data";
 
-export type PracticeMode = "call" | "reading";
+export type PracticeMode = "call" | "reading" | "peer";
 
 interface ModeCard {
   id: string;
@@ -21,6 +22,7 @@ interface ModeCard {
 const cards: ModeCard[] = [
   { id: "call", title: "Talk with the teacher", image: teacherImg, tint: "bg-teal-soft", mode: "call" },
   { id: "reading", title: "Read a text out loud", image: readingImg, tint: "bg-amber-soft", mode: "reading" },
+  { id: "peer", title: "Call a partner", image: partnerImg, tint: "bg-teal-soft", mode: "peer" },
   { id: "pronunciation", title: "Pronunciation drill", image: pronunciationImg, tint: "bg-signal/10" },
   { id: "topics", title: "Topics", image: topicsImg, tint: "bg-teal-soft" },
   { id: "describe", title: "Describe an image", image: describeImg, tint: "bg-amber-soft" },
@@ -28,6 +30,7 @@ const cards: ModeCard[] = [
   { id: "listening", title: "Listening", image: listeningImg, tint: "bg-teal-soft" },
   { id: "level-test", title: "Test your level", image: levelTestImg, tint: "bg-amber-soft" },
 ];
+
 
 interface PracticeScreenProps {
   firstName: string;
