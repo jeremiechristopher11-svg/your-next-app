@@ -181,7 +181,7 @@ function AuthPage() {
             ))}
           </div>
 
-          <form onSubmit={submit} className="grid gap-3">
+          <form onSubmit={submit} noValidate className="grid gap-3">
             {mode === "signup" && (
               <label className="grid gap-1.5">
                 <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -191,9 +191,16 @@ function AuthPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
+                  maxLength={60}
+                  aria-invalid={!!fieldErrors.name}
                   placeholder="e.g. Mirlande"
-                  className="rounded-xl border-2 border-line bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal"
+                  className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                    fieldErrors.name ? "border-signal" : "border-line"
+                  }`}
                 />
+                {fieldErrors.name && (
+                  <span className="text-[12.5px] text-signal">{fieldErrors.name}</span>
+                )}
               </label>
             )}
 
@@ -203,13 +210,20 @@ function AuthPage() {
               </span>
               <input
                 type="email"
-                required
+                inputMode="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
+                maxLength={254}
+                aria-invalid={!!fieldErrors.email}
                 placeholder="name@email.com"
-                className="rounded-xl border-2 border-line bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal"
+                className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                  fieldErrors.email ? "border-signal" : "border-line"
+                }`}
               />
+              {fieldErrors.email && (
+                <span className="text-[12.5px] text-signal">{fieldErrors.email}</span>
+              )}
             </label>
 
             <label className="grid gap-1.5">
@@ -219,13 +233,15 @@ function AuthPage() {
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
-                  required
-                  minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  placeholder="At least 6 characters"
-                  className="w-full rounded-xl border-2 border-line bg-paper-2 px-3.5 py-3 pr-16 text-[15px] text-ink outline-none focus:border-teal"
+                  maxLength={72}
+                  aria-invalid={!!fieldErrors.password}
+                  placeholder="8+ characters, letters and numbers"
+                  className={`w-full rounded-xl border-2 bg-paper-2 px-3.5 py-3 pr-16 text-[15px] text-ink outline-none focus:border-teal ${
+                    fieldErrors.password ? "border-signal" : "border-line"
+                  }`}
                 />
                 <button
                   type="button"
@@ -236,7 +252,11 @@ function AuthPage() {
                   {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
+              {fieldErrors.password && (
+                <span className="text-[12.5px] text-signal">{fieldErrors.password}</span>
+              )}
             </label>
+
 
             {error && (
               <p className="rounded-xl border-l-[3px] border-signal bg-paper-2 px-3 py-2 text-[13px] text-signal">
