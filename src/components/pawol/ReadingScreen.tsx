@@ -35,7 +35,8 @@ export function ReadingScreen({
   const [listening, setListening] = useState(false);
   const [status, setStatus] = useState("Tap the mic to start reading");
   const [result, setResult] = useState<{ score: number; comment: string } | null>(null);
-  const [showMistakes, setShowMistakes] = useState(false);
+  const [showMistakes, setShowMistakes] = useState(true);
+  const [heard, setHeard] = useState<(string | null)[]>(() => words.map(() => null));
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const transcriptRef = useRef("");
