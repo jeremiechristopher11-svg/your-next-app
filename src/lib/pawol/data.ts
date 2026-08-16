@@ -98,3 +98,17 @@ export function getTexts(lang: Lang | null, level: Level | null): ReadingText[] 
   if (!lang || !level) return [];
   return texts[lang][level] ?? [];
 }
+
+/** Minimum score required on a text before the next one unlocks. */
+export const PASS_SCORE = 95;
+
+export const LEVEL_ORDER: Level[] = ["beginner", "intermediate", "advanced"];
+
+export function levelLabel(level: Level): string {
+  return LEVELS.find((l) => l.value === level)?.label ?? level;
+}
+
+export function nextLevel(level: Level): Level | null {
+  const i = LEVEL_ORDER.indexOf(level);
+  return i >= 0 && i < LEVEL_ORDER.length - 1 ? (LEVEL_ORDER[i + 1] as Level) : null;
+}
