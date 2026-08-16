@@ -29,6 +29,24 @@ function nowLabel() {
   return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 }
 
+function words(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s']/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/** Détecte quand le micro a simplement réentendu la voix du prof. */
+function isEchoOfTeacher(heard: string, spoken: string) {
+  if (!spoken) return false;
+  const h = words(heard);
+  const s = new Set(words(spoken));
+  if (h.length < 2) return false;
+  const overlap = h.filter((w) => s.has(w)).length / h.length;
+  return overlap >= 0.6;
+}
+
 export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreenProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [interim, setInterim] = useState("");
