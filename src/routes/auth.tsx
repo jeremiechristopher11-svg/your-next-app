@@ -184,25 +184,46 @@ function AuthPage() {
 
           <form onSubmit={submit} noValidate className="grid gap-3">
             {mode === "signup" && (
-              <label className="grid gap-1.5">
-                <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Your name
-                </span>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  autoComplete="name"
-                  maxLength={60}
-                  aria-invalid={!!fieldErrors.name}
-                  placeholder="e.g. Mirlande"
-                  className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
-                    fieldErrors.name ? "border-signal" : "border-line"
-                  }`}
-                />
-                {fieldErrors.name && (
-                  <span className="text-[12.5px] text-signal">{fieldErrors.name}</span>
-                )}
-              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="grid gap-1.5">
+                  <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    First name
+                  </span>
+                  <input
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    autoComplete="given-name"
+                    maxLength={60}
+                    aria-invalid={!!fieldErrors.firstName}
+                    placeholder="e.g. Mirlande"
+                    className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                      fieldErrors.firstName ? "border-signal" : "border-line"
+                    }`}
+                  />
+                  {fieldErrors.firstName && (
+                    <span className="text-[12.5px] text-signal">{fieldErrors.firstName}</span>
+                  )}
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Last name
+                  </span>
+                  <input
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    autoComplete="family-name"
+                    maxLength={60}
+                    aria-invalid={!!fieldErrors.lastName}
+                    placeholder="e.g. Pierre"
+                    className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                      fieldErrors.lastName ? "border-signal" : "border-line"
+                    }`}
+                  />
+                  {fieldErrors.lastName && (
+                    <span className="text-[12.5px] text-signal">{fieldErrors.lastName}</span>
+                  )}
+                </label>
+              </div>
             )}
 
             <label className="grid gap-1.5">
