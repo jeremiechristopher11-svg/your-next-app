@@ -41,6 +41,8 @@ function AuthPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
 
   useEffect(() => {
     if (!loading && session) void navigate({ to: "/" });
