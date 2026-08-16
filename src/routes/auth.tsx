@@ -67,7 +67,7 @@ function AuthPage() {
 
     setBusy(true);
     try {
-      if (mode === "signup" && "firstName" in clean) {
+      if (mode === "signup" && "firstName" in clean && "lastName" in clean) {
         const { data, error: err } = await supabase.auth.signUp({
           email: clean.email,
           password: clean.password,
