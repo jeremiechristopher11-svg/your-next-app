@@ -1,4 +1,4 @@
-import { getTexts, PASS_SCORE, type Lang, type Level } from "@/lib/pawol/data";
+import { categoryRanges, getTexts, PASS_SCORE, type Lang, type Level } from "@/lib/pawol/data";
 import { textKey } from "@/lib/pawol/progress";
 
 interface TextListScreenProps {
@@ -42,55 +42,75 @@ export function TextListScreen({ lang, level, scores, onBack, onOpen }: TextList
         {list.length === 0 ? (
           <p className="text-sm text-muted-foreground">No texts yet for this level.</p>
         ) : (
-          <div className="grid gap-2.5">
-            {list.map((item, i) => {
-              const unlocked = i === 0 || passed(i - 1);
-              const score = scoreOf(i);
+          <div className="grid gap-5">
+            {categoryRanges().map(({ category, start }) => {
+              const catPassed = category.items.filter((_, k) => passed(start + k)).length;
               return (
-                <button
-                  key={item.title}
-                  type="button"
-                  disabled={!unlocked}
-                  onClick={() => onOpen(i)}
-                  className={`rounded-2xl border-2 px-3.5 py-3 text-left transition-colors ${
-                    !unlocked
-                      ? "cursor-not-allowed border-line bg-paper-2 opacity-45"
-                      : passed(i)
-                        ? "border-teal bg-teal-soft"
-                        : "border-line bg-paper-2 hover:border-teal/60"
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 font-display text-[15px] font-semibold">
-                    {!unlocked && (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5">
-                        <rect x="3" y="11" width="18" height="10" rx="2" />
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                      </svg>
-                    )}
-                    {passed(i) && <span className="text-teal">✓</span>}
-                    <span className="truncate">{item.title}</span>
-                    {score !== null && (
-                      <span
-                        className={`ml-auto shrink-0 text-[12.5px] font-semibold ${
-                          passed(i) ? "text-teal" : "text-signal"
-                        }`}
-                      >
-                        {score}%
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-1 block text-[12px] text-muted-foreground">
-                    {!unlocked
-                      ? `Reach ${PASS_SCORE}% on the previous text first`
-                      : passed(i)
-                        ? "Passed — you can read it again anytime"
-                        : `${item.text.slice(0, 46)}...`}
-                  </span>
-                </button>
+                <section key={category.id}>
+                  <div className="mb-2 flex items-baseline justify-between gap-2">
+                    <div>
+                      <h3 className="font-display text-[15px] font-semibold">{category.label}</h3>
+                      <p className="text-[11.5px] text-muted-foreground">{category.hint}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-teal-soft px-2 py-0.5 text-[11px] font-semibold text-teal-dark">
+                      {catPassed}/{category.items.length}
+                    </span>
+                  </div>
+                  <div className="grid gap-2.5">
+                    {category.items.map((item, k) => {
+                      const i = start + k;
+                      const unlocked = i === 0 || passed(i - 1);
+                      const score = scoreOf(i);
+                      return (
+                        <button
+                          key={item.title}
+                          type="button"
+                          disabled={!unlocked}
+                          onClick={() => onOpen(i)}
+                          className={`rounded-2xl border-2 px-3.5 py-3 text-left transition-colors ${
+                            !unlocked
+                              ? "cursor-not-allowed border-line bg-paper-2 opacity-45"
+                              : passed(i)
+                                ? "border-teal bg-teal-soft"
+                                : "border-line bg-paper-2 hover:border-teal/60"
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5 font-display text-[15px] font-semibold">
+                            {!unlocked && (
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5">
+                                <rect x="3" y="11" width="18" height="10" rx="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                              </svg>
+                            )}
+                            {passed(i) && <span className="text-teal">✓</span>}
+                            <span className="truncate">{item.title}</span>
+                            {score !== null && (
+                              <span
+                                className={`ml-auto shrink-0 text-[12.5px] font-semibold ${
+                                  passed(i) ? "text-teal" : "text-signal"
+                                }`}
+                              >
+                                {score}%
+                              </span>
+                            )}
+                          </span>
+                          <span className="mt-1 block text-[12px] text-muted-foreground">
+                            {!unlocked
+                              ? `Reach ${PASS_SCORE}% on the previous text first`
+                              : passed(i)
+                                ? "Passed — you can read it again anytime"
+                                : `${item.text.slice(0, 46)}...`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
               );
             })}
           </div>
         )}
+
       </div>
     </div>
   );

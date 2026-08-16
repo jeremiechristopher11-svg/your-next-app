@@ -1,4 +1,4 @@
-import { getTexts, LEVELS, PASS_SCORE, type Lang, type Level } from "@/lib/pawol/data";
+import { categoryRanges, PASS_SCORE, type Lang, type Level } from "@/lib/pawol/data";
 import { textKey } from "@/lib/pawol/progress";
 
 interface CoursesScreenProps {
@@ -9,25 +9,31 @@ interface CoursesScreenProps {
 }
 
 export function CoursesScreen({ lang, level, scores, onOpenTexts }: CoursesScreenProps) {
-  const currentIndex = LEVELS.findIndex((l) => l.value === level);
+  const ranges = categoryRanges();
+  const passedAt = (i: number) => (scores[textKey(lang, level, i)] ?? 0) >= PASS_SCORE;
+  const currentIndex = ranges.findIndex(({ category, start }) =>
+    category.items.some((_, k) => !passedAt(start + k)),
+  );
 
   return (
     <div className="scroll-soft flex-1 overflow-y-auto px-5 py-6">
       <h1 className="font-display text-[24px] font-semibold">Your course</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Finish every text with {PASS_SCORE}% or more to reach the next level.
+        Ten texts per theme. Score {PASS_SCORE}% or more to unlock the next one.
       </p>
 
       <div className="mt-6 grid gap-3">
-        {LEVELS.map((l, i) => {
-          const list = getTexts(lang, l.value);
-          const passed = list.filter(
-            (_, idx) => (scores[textKey(lang, l.value, idx)] ?? 0) >= PASS_SCORE,
-          ).length;
-          const state = i < currentIndex ? "done" : i === currentIndex ? "current" : "locked";
+        {ranges.map(({ category, start }, i) => {
+          const passed = category.items.filter((_, k) => passedAt(start + k)).length;
+          const state =
+            currentIndex === -1 || i < currentIndex
+              ? "done"
+              : i === currentIndex
+                ? "current"
+                : "locked";
           return (
             <div
-              key={l.value}
+              key={category.id}
               className={`rounded-2xl border-2 px-4 py-4 ${
                 state === "current"
                   ? "border-teal bg-teal-soft"
@@ -37,16 +43,16 @@ export function CoursesScreen({ lang, level, scores, onOpenTexts }: CoursesScree
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-[17px] font-semibold">{l.label}</p>
+                <p className="font-display text-[17px] font-semibold">{category.label}</p>
                 <span className="text-[12px] font-semibold text-muted-foreground">
-                  {passed}/{list.length}
+                  {passed}/{category.items.length}
                 </span>
               </div>
-              <p className="mt-1 text-[12.5px] text-muted-foreground">{l.hint}</p>
+              <p className="mt-1 text-[12.5px] text-muted-foreground">{category.hint}</p>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
                 <div
                   className="h-full rounded-full bg-teal"
-                  style={{ width: `${list.length ? (passed / list.length) * 100 : 0}%` }}
+                  style={{ width: `${(passed / category.items.length) * 100}%` }}
                 />
               </div>
               {state === "current" && (
@@ -65,3 +71,4 @@ export function CoursesScreen({ lang, level, scores, onOpenTexts }: CoursesScree
     </div>
   );
 }
+
