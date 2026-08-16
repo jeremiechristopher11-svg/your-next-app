@@ -202,9 +202,10 @@ function AuthPage() {
                     maxLength={60}
                     aria-invalid={!!fieldErrors.firstName}
                     placeholder="e.g. Mirlande"
-                    className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                    className={`w-full min-w-0 rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none transition-colors focus:border-teal ${
                       fieldErrors.firstName ? "border-signal" : "border-line"
                     }`}
+
                   />
                   {fieldErrors.firstName && (
                     <span className="text-[12.5px] text-signal">{fieldErrors.firstName}</span>
