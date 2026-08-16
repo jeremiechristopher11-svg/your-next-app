@@ -101,14 +101,15 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
       setBarsMode("speaking");
       speak(text, lang, level, () => {
         aiSpeakingRef.current = false;
-        // petite garde après la fin de la voix (échos / fin de buffer)
-        muteUntilRef.current = Date.now() + 700;
+        // courte garde après la fin de la voix (échos / fin de buffer)
+        muteUntilRef.current = Date.now() + 250;
         if (activeRef.current && !mutedRef.current) {
           setCallStatus("Listening...");
           setBarsMode("listening");
-          window.setTimeout(startListening, 700);
+          window.setTimeout(startListening, 120);
         }
       });
+
     },
     [lang, level, startListening],
   );
