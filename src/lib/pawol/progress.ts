@@ -15,6 +15,12 @@ export async function loadCompleted(userId: string): Promise<string[]> {
   return data.map((row) => `${row.lang}|${row.level}|${row.text_index}`);
 }
 
+const LEVEL_VALUES: Level[] = ["beginner", "intermediate", "advanced"];
+
+function safeLevel(level: Level | null): Level | null {
+  return level && LEVEL_VALUES.includes(level) ? level : null;
+}
+
 /** Saves a finished text with its score. */
 export async function saveCompleted(
   userId: string,
@@ -23,13 +29,17 @@ export async function saveCompleted(
   index: number,
   score: number,
 ): Promise<void> {
+  if (!safeLevel(level)) return;
+  if (!Number.isInteger(index) || index < 0 || index > 999) return;
+  const safeScore = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+
   await supabase.from("reading_progress").upsert(
     {
       user_id: userId,
       lang,
       level,
       text_index: index,
-      score,
+      score: safeScore,
     },
     { onConflict: "user_id,lang,level,text_index" },
   );
@@ -43,10 +53,11 @@ export async function savePreferences(
 ): Promise<void> {
   await supabase.from("profiles").upsert({
     id: userId,
-    preferred_lang: lang,
-    preferred_level: level,
+    preferred_lang: lang === "en" ? lang : null,
+    preferred_level: safeLevel(level),
   });
 }
+
 
 export async function loadPreferences(
   userId: string,
