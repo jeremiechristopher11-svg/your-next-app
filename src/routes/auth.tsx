@@ -171,6 +171,7 @@ function AuthPage() {
                   setMode(m);
                   setError(null);
                   setNotice(null);
+                  setFieldErrors({});
                 }}
                 className={`rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors ${
                   mode === m ? "bg-ink text-paper-2" : "text-ink-2"
