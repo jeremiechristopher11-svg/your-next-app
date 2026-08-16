@@ -41,25 +41,40 @@ function AuthPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setBusy(true);
     setError(null);
     setNotice(null);
+
+    const parsed =
+      mode === "signup"
+        ? signUpSchema.safeParse({ name, email, password })
+        : signInSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      setFieldErrors(collectErrors(parsed.error));
+      return;
+    }
+    setFieldErrors({});
+    const clean = parsed.data;
+
+    setBusy(true);
     try {
-      if (mode === "signup") {
+      if (mode === "signup" && "name" in clean) {
         const { data, error: err } = await supabase.auth.signUp({
-          email,
-          password,
+          email: clean.email,
+          password: clean.password,
           options: {
             emailRedirectTo: `${window.location.origin}/`,
-            data: { display_name: name },
+            data: { display_name: clean.name },
           },
         });
         if (err) throw err;
         if (!data.session) {
-          setSentTo(email);
+          setSentTo(clean.email);
         }
       } else {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email: clean.email,
+          password: clean.password,
+        });
         if (err) throw err;
       }
     } catch (err) {
@@ -67,16 +82,19 @@ function AuthPage() {
       setError(
         msg.includes("Invalid login")
           ? "Wrong email or password."
-          : msg.includes("already registered")
-            ? "This email already has an account. Please sign in instead."
-            : msg.toLowerCase().includes("weak")
-              ? "That password is too easy to guess. Please choose a stronger one."
-              : msg,
+          : msg.toLowerCase().includes("invalid") && msg.toLowerCase().includes("email")
+            ? "That email address is not valid."
+            : msg.includes("already registered")
+              ? "This email already has an account. Please sign in instead."
+              : msg.toLowerCase().includes("weak")
+                ? "That password is too easy to guess. Please choose a stronger one."
+                : msg,
       );
     } finally {
       setBusy(false);
     }
   };
+
 
   const google = async () => {
     setError(null);
