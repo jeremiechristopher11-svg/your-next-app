@@ -65,6 +65,8 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
   const aiSpeakingRef = useRef(false);
   const lastSpokenRef = useRef("");
   const muteUntilRef = useRef(0);
+  const greetedRef = useRef(false);
+
 
   const nextId = () => ++idRef.current;
 
