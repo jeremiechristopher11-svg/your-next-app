@@ -9,6 +9,8 @@ import { CoursesScreen } from "@/components/pawol/CoursesScreen";
 import { StatsScreen } from "@/components/pawol/StatsScreen";
 import { ProfileScreen } from "@/components/pawol/ProfileScreen";
 import { CallScreen } from "@/components/pawol/CallScreen";
+import { PeerCallScreen } from "@/components/pawol/PeerCallScreen";
+
 import { TextListScreen } from "@/components/pawol/TextListScreen";
 import { ReadingScreen } from "@/components/pawol/ReadingScreen";
 import {
@@ -46,7 +48,7 @@ export const Route = createFileRoute("/")({
   component: PawolApp,
 });
 
-type Overlay = "none" | "call" | "textList" | "reading";
+type Overlay = "none" | "call" | "peer" | "textList" | "reading";
 
 function PawolApp() {
   const navigate = useNavigate();
@@ -159,8 +161,31 @@ function PawolApp() {
   const passedCount = list.filter((_, i) => (scores[textKey(lang, level, i)] ?? 0) >= PASS_SCORE).length;
 
   const openMode = (mode: PracticeMode) => {
-    setOverlay(mode === "call" ? "call" : "textList");
+    setOverlay(mode === "call" ? "call" : mode === "peer" ? "peer" : "textList");
   };
+
+  if (overlay === "peer") {
+    return (
+      <PhoneFrame>
+        <TutorHeader
+          status={callStatus}
+          onBack={() => {
+            setCallStatus("Online");
+            setOverlay("none");
+          }}
+        />
+        <PeerCallScreen
+          myName={firstName || "Partner"}
+          onStatusChange={handleStatus}
+          onHangUp={() => {
+            setCallStatus("Online");
+            setOverlay("none");
+          }}
+        />
+      </PhoneFrame>
+    );
+  }
+
 
   if (overlay === "call") {
     return (

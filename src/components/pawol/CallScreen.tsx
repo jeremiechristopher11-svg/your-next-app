@@ -65,6 +65,8 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
   const aiSpeakingRef = useRef(false);
   const lastSpokenRef = useRef("");
   const muteUntilRef = useRef(0);
+  const greetedRef = useRef(false);
+
 
   const nextId = () => ++idRef.current;
 
@@ -99,14 +101,15 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
       setBarsMode("speaking");
       speak(text, lang, level, () => {
         aiSpeakingRef.current = false;
-        // petite garde après la fin de la voix (échos / fin de buffer)
-        muteUntilRef.current = Date.now() + 700;
+        // courte garde après la fin de la voix (échos / fin de buffer)
+        muteUntilRef.current = Date.now() + 250;
         if (activeRef.current && !mutedRef.current) {
           setCallStatus("Listening...");
           setBarsMode("listening");
-          window.setTimeout(startListening, 700);
+          window.setTimeout(startListening, 120);
         }
       });
+
     },
     [lang, level, startListening],
   );
@@ -138,12 +141,18 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
   useEffect(() => {
     activeRef.current = true;
     const greeting = greetings[lang];
-    pushMessage({ who: "theirs", text: greeting });
+    // En dev, React monte l'effet deux fois : sans ce garde le prof salue 2 fois.
+    const firstRun = !greetedRef.current;
+    if (firstRun) {
+      greetedRef.current = true;
+      pushMessage({ who: "theirs", text: greeting });
+    }
 
     const rec = createRecognition(recogLangMap[lang]);
     recognitionRef.current = rec;
 
     if (rec) {
+
       rec.onresult = (event) => {
         // Ignore tout ce qui arrive pendant que le prof parle (ou juste après) :
         // c'est l'écho du haut-parleur, pas l'utilisateur.
@@ -171,19 +180,22 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
       };
       rec.onend = () => {
         if (activeRef.current && !mutedRef.current && !aiSpeakingRef.current) {
-          window.setTimeout(startListening, 250);
+          window.setTimeout(startListening, 60);
         }
       };
       rec.onerror = (e) => {
         if (e.error === "no-speech" || e.error === "aborted") return;
         setCallStatus("Microphone issue, reconnecting...");
       };
+      // On ouvre le micro tout de suite : plus besoin d'attendre la fin du prof.
+      window.setTimeout(startListening, 50);
     } else {
       setCallStatus("Speech recognition is not available in this browser");
       setBarsMode("paused");
     }
 
-    say(greeting);
+    if (firstRun) say(greeting);
+
 
     return () => {
       activeRef.current = false;
