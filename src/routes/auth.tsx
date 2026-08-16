@@ -189,16 +189,26 @@ function AuthPage() {
               <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Password
               </span>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                placeholder="At least 6 characters"
-                className="rounded-xl border-2 border-line bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  placeholder="At least 6 characters"
+                  className="w-full rounded-xl border-2 border-line bg-paper-2 px-3.5 py-3 pr-16 text-[15px] text-ink outline-none focus:border-teal"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-2 my-auto h-8 rounded-lg px-2 text-[12px] font-semibold uppercase tracking-wide text-teal-dark"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
             </label>
 
             {error && (
