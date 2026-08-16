@@ -59,6 +59,11 @@ function PawolApp() {
 
   useEffect(() => {
     if (!user) return;
+    const meta = user.user_metadata as { display_name?: string; full_name?: string } | undefined;
+    void supabase.from("profiles").upsert({
+      id: user.id,
+      display_name: meta?.display_name ?? meta?.full_name ?? null,
+    });
     void loadCompleted(user.id).then(setCompleted);
     void loadPreferences(user.id).then((prefs) => {
       if (prefs.lang) setLang(prefs.lang);

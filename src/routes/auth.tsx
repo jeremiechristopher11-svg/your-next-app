@@ -53,11 +53,6 @@ function AuthPage() {
           },
         });
         if (err) throw err;
-        if (data.user) {
-          await supabase
-            .from("profiles")
-            .upsert({ id: data.user.id, display_name: name || null });
-        }
         if (!data.session) {
           setNotice("Nou voye yon imel konfimasyon ba ou. Tcheke bwat imel ou.");
         }
