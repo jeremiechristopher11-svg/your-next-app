@@ -91,11 +91,16 @@ export function speak(
   speakNext();
 }
 
-export function speakWord(word: string, lang: Lang, level: Level | null) {
+export function speakWord(
+  word: string,
+  lang: Lang,
+  level: Level | null,
+  slow = false,
+) {
   if (!ttsSupported()) return;
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(word);
   utter.lang = ttsLangMap[lang];
-  utter.rate = speechRate(level) * 0.9;
+  utter.rate = speechRate(level) * (slow ? 0.55 : 0.9);
   window.speechSynthesis.speak(utter);
 }
