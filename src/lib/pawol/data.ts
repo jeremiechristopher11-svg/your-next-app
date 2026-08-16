@@ -54,57 +54,49 @@ export function speechPause(level: Level | null): number {
   return 80;
 }
 
-export const texts: Record<Lang, Record<Level, ReadingText[]>> = {
-  en: {
-    beginner: [
-      {
-        title: "My family",
-        text: "My name is Marie. I live in Port au Prince. I like to read books and drink coffee in the morning. My family is very important to me.",
-      },
-      {
-        title: "My daily routine",
-        text: "Every morning I drink coffee and eat bread. I walk to work because I do not have a car. In the evening, I study English with my phone.",
-      },
-      {
-        title: "At the market",
-        text: "On Saturday I go to the market with my sister. We buy rice, beans, mangoes and fresh fish. The market is loud but I like the colors.",
-      },
-    ],
-    intermediate: [
-      {
-        title: "Learning a language",
-        text: "Learning a new language takes patience and daily practice. Every mistake you make is a step closer to fluency. I try to speak English every day, even if it feels difficult at first.",
-      },
-      {
-        title: "Traveling in Haiti",
-        text: "Haiti has a rich history full of courage and culture. When I travel around the country, I meet people who work hard every single day to build a better future.",
-      },
-      {
-        title: "A job interview",
-        text: "Good morning, thank you for meeting me today. I have three years of experience in customer service, and I enjoy solving problems for people who need help.",
-      },
-    ],
-    advanced: [
-      {
-        title: "Haitian resilience",
-        text: "Despite the challenges we face, resilience defines the Haitian spirit. Communities continue to rebuild, innovate, and support one another through unwavering solidarity and hope for a brighter future.",
-      },
-      {
-        title: "Economic development",
-        text: "Economic development in Haiti depends heavily on education, infrastructure, and access to capital. Entrepreneurs who understand these challenges are best positioned to create lasting, sustainable impact within their communities.",
-      },
-      {
-        title: "Technology and education",
-        text: "Affordable mobile technology has quietly transformed how young people learn languages, allowing thousands of students to practice speaking daily without ever entering a traditional classroom.",
-      },
-    ],
+export interface TextCategory {
+  id: string;
+  label: string;
+  hint: string;
+  items: ReadingText[];
+}
+
+/** Reading themes, in the order the learner goes through them. */
+export const CATEGORIES: TextCategory[] = [
+  { id: "work", label: "At work", hint: "Office, manager, clients", items: workTexts },
+  { id: "family", label: "Family", hint: "Home and relatives", items: familyTexts },
+  { id: "market", label: "At the market", hint: "Buying, prices, sellers", items: marketTexts },
+  { id: "travel", label: "Travel", hint: "Bus, airport, directions", items: travelTexts },
+  {
+    id: "community",
+    label: "Around town",
+    hint: "Clinic, bank, church, neighbours",
+    items: communityTexts,
   },
-};
+  { id: "daily", label: "Daily routine", hint: "Your day, week and habits", items: dailyTexts },
+  { id: "story", label: "Stories", hint: "Short stories to read out loud", items: storyTexts },
+];
+
+/** Flat, ordered list of every text with the theme it belongs to. */
+export const ALL_TEXTS: (ReadingText & { categoryId: string })[] = CATEGORIES.flatMap((c) =>
+  c.items.map((item) => ({ ...item, categoryId: c.id })),
+);
 
 export function getTexts(lang: Lang | null, level: Level | null): ReadingText[] {
   if (!lang || !level) return [];
-  return texts[lang][level] ?? [];
+  return ALL_TEXTS;
 }
+
+/** Global index of the first text of each category. */
+export function categoryRanges(): { category: TextCategory; start: number }[] {
+  let start = 0;
+  return CATEGORIES.map((category) => {
+    const entry = { category, start };
+    start += category.items.length;
+    return entry;
+  });
+}
+
 
 /** Minimum score required on a text before the next one unlocks. */
 export const PASS_SCORE = 95;
