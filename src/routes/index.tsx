@@ -5,7 +5,7 @@ import { SetupScreen } from "@/components/pawol/SetupScreen";
 import { CallScreen } from "@/components/pawol/CallScreen";
 import { TextListScreen } from "@/components/pawol/TextListScreen";
 import { ReadingScreen } from "@/components/pawol/ReadingScreen";
-import { DEFAULT_LANG, getTexts, type Level } from "@/lib/pawol/data";
+import { DEFAULT_LANG, getTexts, LEVELS, type Level } from "@/lib/pawol/data";
 import {
   loadCompleted,
   loadPreferences,
@@ -66,7 +66,7 @@ function PawolApp() {
     });
     void loadCompleted(user.id).then(setCompleted);
     void loadPreferences(user.id).then((prefs) => {
-      if (prefs.level) setLevel(prefs.level);
+      if (prefs.level && LEVELS.some((l) => l.value === prefs.level)) setLevel(prefs.level);
     });
   }, [user]);
 
