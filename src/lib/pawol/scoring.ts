@@ -36,7 +36,19 @@ export interface ReadingAlignment {
   heard: (string | null)[];
 }
 
-/** Aligns the recognized transcript against the target text, word by word. */
+function wordsAreClose(target: string, recognized: string): boolean {
+  if (target === recognized) return true;
+  return (
+    target.length > 2 &&
+    levenshtein(target, recognized) <= Math.max(1, Math.floor(target.length * 0.28))
+  );
+}
+
+/**
+ * Aligns recognized speech conservatively. A word is never advanced merely
+ * because it is near the current position: the microphone must have supplied
+ * a matching word. Pending gaps stay pending while the learner is reading.
+ */
 export function alignReading(targetWords: string[], transcript: string): ReadingAlignment {
   const recognized = transcript.split(/\s+/).filter(Boolean);
   const statuses: WordStatus[] = targetWords.map(() => "pending");
@@ -47,10 +59,9 @@ export function alignReading(targetWords: string[], transcript: string): Reading
     const nrw = normalizeWord(rw);
     if (!nrw) continue;
     let found = -1;
-    // Wide window: recognition often lags or merges words when reading fast.
-    const windowEnd = Math.min(tPos + 10, targetWords.length);
-
-
+    // A small look-ahead tolerates an omitted filler word without jumping to
+    // a repeated word much farther ahead in the text.
+    const windowEnd = Math.min(tPos + 4, targetWords.length);
     for (let i = tPos; i < windowEnd; i++) {
       if (normalizeWord(targetWords[i] ?? "") === nrw) {
         found = i;
@@ -61,7 +72,7 @@ export function alignReading(targetWords: string[], transcript: string): Reading
     if (found === -1) {
       for (let i = tPos; i < windowEnd; i++) {
         const ntw = normalizeWord(targetWords[i] ?? "");
-        if (ntw.length > 2 && levenshtein(ntw, nrw) <= Math.max(1, Math.floor(ntw.length * 0.34))) {
+        if (wordsAreClose(ntw, nrw)) {
           found = i;
           statuses[i] = "mispronounced";
           break;
@@ -70,13 +81,44 @@ export function alignReading(targetWords: string[], transcript: string): Reading
     }
     if (found !== -1) {
       heard[found] = rw;
-      for (let i = tPos; i < found; i++) {
-        if (statuses[i] === "pending") statuses[i] = "missed";
-      }
       tPos = found + 1;
     }
   }
   return { statuses, heard };
+}
+
+/**
+ * Produces the final result after recognition has stopped. Browsers commonly
+ * omit short connecting words ("a", "to", "on", "the") even when spoken.
+ * Only infer a tiny gap when it is surrounded by words the microphone did
+ * recognize; all other unrecognized words remain genuine misses.
+ */
+export function finalizeReadingAlignment(
+  targetWords: string[],
+  alignment: ReadingAlignment,
+): ReadingAlignment {
+  const statuses = [...alignment.statuses];
+  const heard = [...alignment.heard];
+  const matched = statuses
+    .map((status, index) => (status === "pending" ? -1 : index))
+    .filter((index) => index >= 0);
+
+  for (let i = 1; i < matched.length; i++) {
+    const previous = matched[i - 1] ?? -1;
+    const next = matched[i] ?? targetWords.length;
+    const gap = next - previous - 1;
+    if (gap < 1 || gap > 2) continue;
+
+    for (let index = previous + 1; index < next; index++) {
+      const normalized = normalizeWord(targetWords[index] ?? "");
+      if (normalized.length <= 4) statuses[index] = "correct";
+    }
+  }
+
+  return {
+    statuses: statuses.map((status) => (status === "pending" ? "missed" : status)),
+    heard,
+  };
 }
 
 export function computeScore(statuses: WordStatus[]): number {
