@@ -30,10 +30,17 @@ export function levenshtein(a: string, b: string): number {
   return d[m * width + n] ?? 0;
 }
 
+export interface ReadingAlignment {
+  statuses: WordStatus[];
+  /** What the microphone actually heard for each target word (null when unknown). */
+  heard: (string | null)[];
+}
+
 /** Aligns the recognized transcript against the target text, word by word. */
-export function alignReading(targetWords: string[], transcript: string): WordStatus[] {
+export function alignReading(targetWords: string[], transcript: string): ReadingAlignment {
   const recognized = transcript.split(/\s+/).filter(Boolean);
   const statuses: WordStatus[] = targetWords.map(() => "pending");
+  const heard: (string | null)[] = targetWords.map(() => null);
   let tPos = 0;
 
   for (const rw of recognized) {
