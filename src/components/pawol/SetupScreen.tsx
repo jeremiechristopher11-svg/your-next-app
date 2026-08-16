@@ -7,6 +7,8 @@ interface SetupScreenProps {
   onLevel: (l: Level) => void;
   onStartCall: () => void;
   onStartReading: () => void;
+  onSignOut: () => void;
+  userLabel: string;
 }
 
 export function SetupScreen({
@@ -16,6 +18,8 @@ export function SetupScreen({
   onLevel,
   onStartCall,
   onStartReading,
+  onSignOut,
+  userLabel,
 }: SetupScreenProps) {
   const ready = Boolean(lang && level);
 
