@@ -6,7 +6,7 @@ import describeImg from "@/assets/mode-describe.jpg";
 import debatesImg from "@/assets/mode-debates.jpg";
 import listeningImg from "@/assets/mode-listening.jpg";
 import levelTestImg from "@/assets/mode-level-test.jpg";
-import { levelLabel, type Level } from "@/lib/pawol/data";
+import { levelLabel, PASS_SCORE, type Level } from "@/lib/pawol/data";
 
 export type PracticeMode = "call" | "reading";
 

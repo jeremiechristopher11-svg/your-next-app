@@ -1,4 +1,4 @@
-import { levelLabel, type Level } from "@/lib/pawol/data";
+import { levelLabel, PASS_SCORE, type Level } from "@/lib/pawol/data";
 
 interface ProfileScreenProps {
   firstName: string;
