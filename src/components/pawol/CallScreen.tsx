@@ -127,6 +127,12 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
 
     if (rec) {
       rec.onresult = (event) => {
+        // Ignore tout ce qui arrive pendant que le prof parle (ou juste après) :
+        // c'est l'écho du haut-parleur, pas l'utilisateur.
+        if (aiSpeakingRef.current || Date.now() < muteUntilRef.current) {
+          setInterim("");
+          return;
+        }
         let interimText = "";
         let finalText = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
