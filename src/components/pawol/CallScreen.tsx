@@ -66,15 +66,25 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
   const say = useCallback(
     (text: string) => {
       aiSpeakingRef.current = true;
-      recognitionRef.current?.stop();
+      lastSpokenRef.current = text;
+      setInterim("");
+      // abort() (et non stop()) jette les résultats en cours : sinon la voix du
+      // prof captée par le micro finit dans les messages de l'utilisateur.
+      try {
+        recognitionRef.current?.abort();
+      } catch {
+        /* ignore */
+      }
       setCallStatus("Speaking...");
       setBarsMode("speaking");
       speak(text, lang, level, () => {
         aiSpeakingRef.current = false;
+        // petite garde après la fin de la voix (échos / fin de buffer)
+        muteUntilRef.current = Date.now() + 700;
         if (activeRef.current && !mutedRef.current) {
           setCallStatus("Listening...");
           setBarsMode("listening");
-          window.setTimeout(startListening, 200);
+          window.setTimeout(startListening, 700);
         }
       });
     },
