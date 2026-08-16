@@ -99,7 +99,7 @@ export function categoryRanges(): { category: TextCategory; start: number }[] {
 
 
 /** Minimum score required on a text before the next one unlocks. */
-export const PASS_SCORE = 95;
+export const PASS_SCORE = 80;
 
 export const LEVEL_ORDER: Level[] = ["beginner", "intermediate", "advanced"];
 

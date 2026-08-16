@@ -36,12 +36,46 @@ export interface ReadingAlignment {
   heard: (string | null)[];
 }
 
+/** Common recognizer substitutions that should count as correct. */
+const EQUIVALENTS: Record<string, string> = {
+  im: "iam",
+  ive: "ihave",
+  its: "itis",
+  dont: "donot",
+  cant: "cannot",
+  wont: "willnot",
+  hes: "heis",
+  shes: "sheis",
+  theyre: "theyare",
+  were: "weare",
+  youre: "youare",
+  thats: "thatis",
+  ok: "okay",
+  "1": "one",
+  "2": "two",
+  "3": "three",
+  "4": "four",
+  "5": "five",
+  "6": "six",
+  "7": "seven",
+  "8": "eight",
+  "9": "nine",
+  "10": "ten",
+};
+
+function canonical(w: string): string {
+  const n = normalizeWord(w);
+  return EQUIVALENTS[n] ?? n;
+}
+
 function wordsAreClose(target: string, recognized: string): boolean {
+  if (!target || !recognized) return false;
   if (target === recognized) return true;
-  return (
-    target.length > 2 &&
-    levenshtein(target, recognized) <= Math.max(1, Math.floor(target.length * 0.28))
-  );
+  // Same stem with a small ending difference ("walk" / "walked").
+  const shorter = Math.min(target.length, recognized.length);
+  if (shorter >= 4 && (target.startsWith(recognized) || recognized.startsWith(target))) return true;
+  const tolerance = target.length > 7 ? 2 : 1;
+  return target.length > 2 && levenshtein(target, recognized) <= tolerance;
 }
 
 /**
@@ -53,17 +87,18 @@ export function alignReading(targetWords: string[], transcript: string): Reading
   const recognized = transcript.split(/\s+/).filter(Boolean);
   const statuses: WordStatus[] = targetWords.map(() => "pending");
   const heard: (string | null)[] = targetWords.map(() => null);
+  const targets = targetWords.map((w) => canonical(w));
   let tPos = 0;
 
   for (const rw of recognized) {
-    const nrw = normalizeWord(rw);
+    const nrw = canonical(rw);
     if (!nrw) continue;
     let found = -1;
     // A small look-ahead tolerates an omitted filler word without jumping to
     // a repeated word much farther ahead in the text.
-    const windowEnd = Math.min(tPos + 4, targetWords.length);
+    const windowEnd = Math.min(tPos + 5, targetWords.length);
     for (let i = tPos; i < windowEnd; i++) {
-      if (normalizeWord(targetWords[i] ?? "") === nrw) {
+      if (targets[i] === nrw) {
         found = i;
         statuses[i] = "correct";
         break;
@@ -71,8 +106,7 @@ export function alignReading(targetWords: string[], transcript: string): Reading
     }
     if (found === -1) {
       for (let i = tPos; i < windowEnd; i++) {
-        const ntw = normalizeWord(targetWords[i] ?? "");
-        if (wordsAreClose(ntw, nrw)) {
+        if (wordsAreClose(targets[i] ?? "", nrw)) {
           found = i;
           statuses[i] = "mispronounced";
           break;
@@ -86,6 +120,7 @@ export function alignReading(targetWords: string[], transcript: string): Reading
   }
   return { statuses, heard };
 }
+
 
 /**
  * Produces the final result after recognition has stopped. Browsers commonly
@@ -107,11 +142,11 @@ export function finalizeReadingAlignment(
     const previous = matched[i - 1] ?? -1;
     const next = matched[i] ?? targetWords.length;
     const gap = next - previous - 1;
-    if (gap < 1 || gap > 2) continue;
+    if (gap < 1 || gap > 3) continue;
 
     for (let index = previous + 1; index < next; index++) {
       const normalized = normalizeWord(targetWords[index] ?? "");
-      if (normalized.length <= 4) statuses[index] = "correct";
+      if (normalized.length <= 5) statuses[index] = "correct";
     }
   }
 

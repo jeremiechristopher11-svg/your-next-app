@@ -6,7 +6,7 @@ import describeImg from "@/assets/mode-describe.jpg";
 import debatesImg from "@/assets/mode-debates.jpg";
 import listeningImg from "@/assets/mode-listening.jpg";
 import levelTestImg from "@/assets/mode-level-test.jpg";
-import { levelLabel, type Level } from "@/lib/pawol/data";
+import { levelLabel, PASS_SCORE, type Level } from "@/lib/pawol/data";
 
 export type PracticeMode = "call" | "reading";
 
@@ -53,7 +53,7 @@ export function PracticeScreen({ firstName, level, done, total, onOpen }: Practi
           <div className="h-full rounded-full bg-gradient-to-r from-teal to-amber" style={{ width: `${pct}%` }} />
         </div>
         <p className="mt-2 text-[12.5px] text-ink-soft">
-          {done} / {total} texts passed · reach 95% on each one to unlock the next level
+          {done} / {total} texts passed · reach {PASS_SCORE}% on each one to unlock the next level
         </p>
       </div>
 

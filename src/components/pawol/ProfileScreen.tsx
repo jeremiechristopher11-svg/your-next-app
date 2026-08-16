@@ -1,4 +1,4 @@
-import { levelLabel, type Level } from "@/lib/pawol/data";
+import { levelLabel, PASS_SCORE, type Level } from "@/lib/pawol/data";
 
 interface ProfileScreenProps {
   firstName: string;
@@ -30,7 +30,7 @@ export function ProfileScreen({ firstName, lastName, email, level, onSignOut }: 
         </p>
         <p className="mt-1 font-display text-[18px] font-semibold text-teal-dark">{levelLabel(level)}</p>
         <p className="mt-1.5 text-[12.5px] text-muted-foreground">
-          Your level moves up automatically when you pass every text with 95% or more.
+          Your level moves up automatically when you pass every text with {PASS_SCORE}% or more.
         </p>
       </div>
 
