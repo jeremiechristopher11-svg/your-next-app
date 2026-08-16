@@ -141,12 +141,18 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
   useEffect(() => {
     activeRef.current = true;
     const greeting = greetings[lang];
-    pushMessage({ who: "theirs", text: greeting });
+    // En dev, React monte l'effet deux fois : sans ce garde le prof salue 2 fois.
+    const firstRun = !greetedRef.current;
+    if (firstRun) {
+      greetedRef.current = true;
+      pushMessage({ who: "theirs", text: greeting });
+    }
 
     const rec = createRecognition(recogLangMap[lang]);
     recognitionRef.current = rec;
 
     if (rec) {
+
       rec.onresult = (event) => {
         // Ignore tout ce qui arrive pendant que le prof parle (ou juste après) :
         // c'est l'écho du haut-parleur, pas l'utilisateur.
