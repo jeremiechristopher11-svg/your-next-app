@@ -1,24 +1,31 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { PhoneFrame } from "@/components/pawol/PhoneFrame";
-import { SetupScreen } from "@/components/pawol/SetupScreen";
+import { TutorHeader } from "@/components/pawol/TutorHeader";
+import { BottomNav, type Tab } from "@/components/pawol/BottomNav";
+import { OnboardingScreen } from "@/components/pawol/OnboardingScreen";
+import { PracticeScreen, type PracticeMode } from "@/components/pawol/PracticeScreen";
+import { CoursesScreen } from "@/components/pawol/CoursesScreen";
+import { StatsScreen } from "@/components/pawol/StatsScreen";
+import { ProfileScreen } from "@/components/pawol/ProfileScreen";
 import { CallScreen } from "@/components/pawol/CallScreen";
 import { TextListScreen } from "@/components/pawol/TextListScreen";
 import { ReadingScreen } from "@/components/pawol/ReadingScreen";
-import { DEFAULT_LANG, getTexts, LEVELS, type Level } from "@/lib/pawol/data";
 import {
-  loadCompleted,
-  loadPreferences,
-  saveCompleted,
-  savePreferences,
-  textKey,
-} from "@/lib/pawol/progress";
+  DEFAULT_LANG,
+  getTexts,
+  LEVELS,
+  nextLevel,
+  PASS_SCORE,
+  type Level,
+} from "@/lib/pawol/data";
+import { loadScores, saveCompleted, savePreferences, textKey } from "@/lib/pawol/progress";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
 const title = "PaWòl — Practice speaking English out loud";
 const description =
-  "Talk with an AI English teacher on your phone and read texts out loud with pronunciation feedback. Create an account to keep your progress.";
+  "Talk with an AI English teacher, read texts out loud and level up when you score 95%. Your progress is saved to your account.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,7 +46,7 @@ export const Route = createFileRoute("/")({
   component: PawolApp,
 });
 
-type Screen = "setup" | "call" | "textList" | "reading";
+type Overlay = "none" | "call" | "textList" | "reading";
 
 function PawolApp() {
   const navigate = useNavigate();
@@ -47,11 +54,15 @@ function PawolApp() {
 
   const lang = DEFAULT_LANG;
   const [level, setLevel] = useState<Level | null>(null);
-  const [screen, setScreen] = useState<Screen>("setup");
+  const [ready, setReady] = useState(false);
+  const [tab, setTab] = useState<Tab>("practice");
+  const [overlay, setOverlay] = useState<Overlay>("none");
   const [readingIndex, setReadingIndex] = useState(0);
   const [readingKey, setReadingKey] = useState(0);
-  const [completed, setCompleted] = useState<string[]>([]);
+  const [scores, setScores] = useState<Record<string, number>>({});
   const [callStatus, setCallStatus] = useState("Online");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
 
   useEffect(() => {
     if (!loading && !user) void navigate({ to: "/auth" });
@@ -67,27 +78,35 @@ function PawolApp() {
       return t.length >= 2 ? t : null;
     };
     const full = (meta?.display_name ?? meta?.full_name ?? meta?.name ?? "").trim();
-    const firstName = clean(meta?.first_name) ?? clean(full.split(/\s+/)[0]);
-    const lastName =
-      clean(meta?.last_name) ?? clean(full.split(/\s+/).slice(1).join(" "));
-    const displayName = clean(full) ?? clean([firstName, lastName].filter(Boolean).join(" "));
+    const first = clean(meta?.first_name) ?? clean(full.split(/\s+/)[0]);
+    const last = clean(meta?.last_name) ?? clean(full.split(/\s+/).slice(1).join(" "));
+    const displayName = clean(full) ?? clean([first, last].filter(Boolean).join(" "));
 
-    // Never overwrite existing values with null: only send the fields we actually have.
     void supabase.from("profiles").upsert({
       id: user.id,
-      ...(firstName ? { first_name: firstName } : {}),
-      ...(lastName ? { last_name: lastName } : {}),
+      ...(first ? { first_name: first } : {}),
+      ...(last ? { last_name: last } : {}),
       ...(displayName ? { display_name: displayName } : {}),
     });
-    void loadCompleted(user.id).then(setCompleted);
-    void loadPreferences(user.id).then((prefs) => {
-      if (prefs.level && LEVELS.some((l) => l.value === prefs.level)) setLevel(prefs.level);
-    });
+
+    void loadScores(user.id).then(setScores);
+    void supabase
+      .from("profiles")
+      .select("first_name, last_name, preferred_level")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        const savedLevel = data?.preferred_level as Level | null;
+        if (savedLevel && LEVELS.some((l) => l.value === savedLevel)) setLevel(savedLevel);
+        setFirstName(data?.first_name ?? first ?? "");
+        setLastName(data?.last_name ?? last ?? "");
+        setReady(true);
+      });
   }, [user]);
 
   const handleStatus = useCallback((s: string) => setCallStatus(s), []);
 
-  const chooseLevel = (value: Level) => {
+  const confirmLevel = (value: Level) => {
     setLevel(value);
     if (user) void savePreferences(user.id, lang, value);
   };
@@ -95,8 +114,23 @@ function PawolApp() {
   const markCompleted = (score: number) => {
     if (!level || !user) return;
     const key = textKey(lang, level, readingIndex);
-    setCompleted((prev) => (prev.includes(key) ? prev : [...prev, key]));
-    void saveCompleted(user.id, lang, level, readingIndex, score);
+    const safe = Math.max(0, Math.min(100, Math.round(score)));
+    setScores((prev) => {
+      const next = { ...prev, [key]: Math.max(prev[key] ?? 0, safe) };
+      const list = getTexts(lang, level);
+      const allPassed =
+        list.length > 0 &&
+        list.every((_, i) => (next[textKey(lang, level, i)] ?? 0) >= PASS_SCORE);
+      if (allPassed) {
+        const up = nextLevel(level);
+        if (up) {
+          setLevel(up);
+          void savePreferences(user.id, lang, up);
+        }
+      }
+      return next;
+    });
+    void saveCompleted(user.id, lang, level, readingIndex, safe);
   };
 
   const signOut = async () => {
@@ -104,7 +138,7 @@ function PawolApp() {
     void navigate({ to: "/auth" });
   };
 
-  if (loading || !user) {
+  if (loading || !user || !ready) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-ink">
         <p className="font-display text-[18px] text-paper-2">PaWòl</p>
@@ -112,58 +146,106 @@ function PawolApp() {
     );
   }
 
-  const headerStatus = screen === "call" ? callStatus : "Online";
+  if (!level) {
+    return (
+      <PhoneFrame>
+        <OnboardingScreen firstName={firstName} onConfirm={confirmLevel} />
+      </PhoneFrame>
+    );
+  }
+
   const list = getTexts(lang, level);
   const currentText = list[readingIndex];
+  const passedCount = list.filter((_, i) => (scores[textKey(lang, level, i)] ?? 0) >= PASS_SCORE).length;
 
-  return (
-    <PhoneFrame status={headerStatus}>
-      {screen === "setup" && (
-        <SetupScreen
-          level={level}
-          onLevel={chooseLevel}
-          onStartCall={() => setScreen("call")}
-          onStartReading={() => setScreen("textList")}
-          onSignOut={signOut}
-          userLabel={user.email ?? ""}
+  const openMode = (mode: PracticeMode) => {
+    setOverlay(mode === "call" ? "call" : "textList");
+  };
+
+  if (overlay === "call") {
+    return (
+      <PhoneFrame>
+        <TutorHeader
+          status={callStatus}
+          onBack={() => {
+            setCallStatus("Online");
+            setOverlay("none");
+          }}
         />
-      )}
-
-      {screen === "call" && level && (
         <CallScreen
           lang={lang}
           level={level}
           onStatusChange={handleStatus}
           onHangUp={() => {
             setCallStatus("Online");
-            setScreen("setup");
+            setOverlay("none");
           }}
         />
-      )}
+      </PhoneFrame>
+    );
+  }
 
-      {screen === "textList" && level && (
+  if (overlay === "textList") {
+    return (
+      <PhoneFrame>
         <TextListScreen
           lang={lang}
           level={level}
-          completed={completed}
-          onBack={() => setScreen("setup")}
+          scores={scores}
+          onBack={() => setOverlay("none")}
           onOpen={(i) => {
             setReadingIndex(i);
             setReadingKey((k) => k + 1);
-            setScreen("reading");
+            setOverlay("reading");
           }}
         />
-      )}
+      </PhoneFrame>
+    );
+  }
 
-      {screen === "reading" && level && currentText && (
+  if (overlay === "reading" && currentText) {
+    return (
+      <PhoneFrame>
         <ReadingScreen
           key={readingKey}
           lang={lang}
           level={level}
           item={currentText}
-          onBack={() => setScreen("textList")}
+          onBack={() => setOverlay("textList")}
           onRetry={() => setReadingKey((k) => k + 1)}
           onFinished={markCompleted}
+        />
+      </PhoneFrame>
+    );
+  }
+
+  return (
+    <PhoneFrame footer={<BottomNav active={tab} onChange={setTab} />}>
+      {tab === "practice" && (
+        <PracticeScreen
+          firstName={firstName}
+          level={level}
+          done={passedCount}
+          total={list.length}
+          onOpen={openMode}
+        />
+      )}
+      {tab === "courses" && (
+        <CoursesScreen
+          lang={lang}
+          level={level}
+          scores={scores}
+          onOpenTexts={() => setOverlay("textList")}
+        />
+      )}
+      {tab === "stats" && <StatsScreen lang={lang} level={level} scores={scores} />}
+      {tab === "profile" && (
+        <ProfileScreen
+          firstName={firstName}
+          lastName={lastName}
+          email={user.email ?? ""}
+          level={level}
+          onSignOut={signOut}
         />
       )}
     </PhoneFrame>
