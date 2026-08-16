@@ -67,13 +67,14 @@ export function alignReading(targetWords: string[], transcript: string): Reading
       }
     }
     if (found !== -1) {
+      heard[found] = rw;
       for (let i = tPos; i < found; i++) {
         if (statuses[i] === "pending") statuses[i] = "missed";
       }
       tPos = found + 1;
     }
   }
-  return statuses;
+  return { statuses, heard };
 }
 
 export function computeScore(statuses: WordStatus[]): number {
