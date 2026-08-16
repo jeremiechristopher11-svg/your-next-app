@@ -25,7 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const title = "PaWòl — Practice speaking English out loud";
 const description =
-  "Talk with an AI English teacher, read texts out loud and level up when you score 95%. Your progress is saved to your account.";
+  "Talk with an AI English teacher, read texts out loud and level up when you score 80%. Your progress is saved to your account.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
