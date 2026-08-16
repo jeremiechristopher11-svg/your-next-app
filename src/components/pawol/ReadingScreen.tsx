@@ -54,7 +54,9 @@ export function ReadingScreen({
         }
         if (final) {
           transcriptRef.current += final;
-          setStatuses(alignReading(words, transcriptRef.current));
+          const aligned = alignReading(words, transcriptRef.current);
+          setStatuses(aligned.statuses);
+          setHeard(aligned.heard);
         }
       };
       rec.onend = () => {
