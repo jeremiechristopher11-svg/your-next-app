@@ -143,10 +143,12 @@ export function CallScreen({ lang, level, onStatusChange, onHangUp }: CallScreen
           else interimText += chunk;
         }
         if (interimText) setInterim(interimText);
-        if (finalText.trim()) {
+        const said = finalText.trim();
+        if (said) {
           setInterim("");
-          pushMessage({ who: "mine", text: finalText.trim() });
-          void sendToTutor(finalText.trim());
+          if (isEchoOfTeacher(said, lastSpokenRef.current)) return;
+          pushMessage({ who: "mine", text: said });
+          void sendToTutor(said);
         }
       };
       rec.onend = () => {
