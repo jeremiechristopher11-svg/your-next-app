@@ -59,13 +59,13 @@ function PawolApp() {
 
   useEffect(() => {
     if (!user) return;
-    const meta = user.user_metadata as { display_name?: string; full_name?: string } | undefined;
-    const rawName = meta?.display_name ?? meta?.full_name ?? "";
+    const meta = user.user_metadata as { display_name?: string; full_name?: string; name?: string } | undefined;
+    const rawName = meta?.display_name ?? meta?.full_name ?? meta?.name ?? "";
     const cleanName = rawName.trim().slice(0, 60);
-    void supabase.from("profiles").upsert({
-      id: user.id,
-      display_name: cleanName.length >= 2 ? cleanName : null,
-    });
+    // Never overwrite an existing name with null: only write when we have a real one.
+    void supabase.from("profiles").upsert(
+      cleanName.length >= 2 ? { id: user.id, display_name: cleanName } : { id: user.id },
+    );
     void loadCompleted(user.id).then(setCompleted);
     void loadPreferences(user.id).then((prefs) => {
       if (prefs.level && LEVELS.some((l) => l.value === prefs.level)) setLevel(prefs.level);
