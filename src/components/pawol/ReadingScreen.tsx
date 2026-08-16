@@ -3,6 +3,7 @@ import { recogLangMap, tutorNames, type Lang, type Level, type ReadingText } fro
 import {
   alignReading,
   computeScore,
+  finalizeReadingAlignment,
   scoreComment,
   type WordStatus,
 } from "@/lib/pawol/scoring";
@@ -37,6 +38,7 @@ export function ReadingScreen({
   const [result, setResult] = useState<{ score: number; comment: string } | null>(null);
   const [showMistakes, setShowMistakes] = useState(true);
   const [heard, setHeard] = useState<(string | null)[]>(() => words.map(() => null));
+  const [finishing, setFinishing] = useState(false);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const transcriptRef = useRef("");
@@ -123,21 +125,23 @@ export function ReadingScreen({
   }, [lang]);
 
   const finishReading = () => {
+    if (finishing) return;
     listeningRef.current = false;
     setListening(false);
+    setFinishing(true);
     // stop() lets the engine flush the last words it is still processing.
     recognitionRef.current?.stop();
     setStatus("Finishing... waiting for your last words");
     if (finishTimerRef.current) window.clearTimeout(finishTimerRef.current);
     finishTimerRef.current = window.setTimeout(() => {
-      const latest = alignRef.current.statuses;
-      const finalStatuses = latest.map((s) => (s === "pending" ? "missed" : s)) as WordStatus[];
-      setStatuses(finalStatuses);
-      setHeard(alignRef.current.heard);
-      const score = computeScore(finalStatuses);
+      const finalAlignment = finalizeReadingAlignment(words, alignRef.current);
+      setStatuses(finalAlignment.statuses);
+      setHeard(finalAlignment.heard);
+      const score = computeScore(finalAlignment.statuses);
       setResult({ score, comment: scoreComment(score) });
+      setFinishing(false);
       onFinished(score);
-    }, 1800);
+    }, 1400);
   };
 
 
@@ -305,10 +309,11 @@ export function ReadingScreen({
           <button
             type="button"
             onClick={finishReading}
+            disabled={finishing}
             aria-label="Finish reading"
-            className="rounded-full border-2 border-line bg-paper px-3.5 py-2.5 text-[13px] font-semibold text-ink-2"
+            className="rounded-full border-2 border-line bg-paper px-3.5 py-2.5 text-[13px] font-semibold text-ink-2 disabled:cursor-wait disabled:opacity-60"
           >
-            I'm done
+            {finishing ? "Checking..." : "I'm done"}
           </button>
           <div className="flex flex-1 flex-col items-center gap-1.5">
             <div className="flex h-4 items-end gap-[3px]">
