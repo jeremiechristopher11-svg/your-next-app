@@ -1,6 +1,8 @@
+import type { ReactElement } from "react";
+
 export type Tab = "courses" | "practice" | "stats" | "profile";
 
-const items: { id: Tab; label: string; icon: JSX.Element }[] = [
+const items: { id: Tab; label: string; icon: ReactElement }[] = [
   {
     id: "courses",
     label: "Courses",
