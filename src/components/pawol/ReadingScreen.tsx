@@ -180,7 +180,7 @@ export function ReadingScreen({
                 onClick={() => setShowMistakes((v) => !v)}
                 className="rounded-xl bg-ink px-3 py-2.5 text-[14px] font-semibold text-paper-2"
               >
-                See your mistakes
+                {showMistakes ? "Hide your mistakes" : `See your mistakes (${problems.length})`}
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <button
