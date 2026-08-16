@@ -56,7 +56,7 @@ function AuthPage() {
 
     const parsed =
       mode === "signup"
-        ? signUpSchema.safeParse({ name, email, password })
+        ? signUpSchema.safeParse({ firstName, lastName, email, password })
         : signInSchema.safeParse({ email, password });
     if (!parsed.success) {
       setFieldErrors(collectErrors(parsed.error));
@@ -67,13 +67,17 @@ function AuthPage() {
 
     setBusy(true);
     try {
-      if (mode === "signup" && "name" in clean) {
+      if (mode === "signup" && "firstName" in clean) {
         const { data, error: err } = await supabase.auth.signUp({
           email: clean.email,
           password: clean.password,
           options: {
             emailRedirectTo: `${window.location.origin}/`,
-            data: { display_name: clean.name },
+            data: {
+              first_name: clean.firstName,
+              last_name: clean.lastName,
+              display_name: `${clean.firstName} ${clean.lastName}`,
+            },
           },
         });
         if (err) throw err;
