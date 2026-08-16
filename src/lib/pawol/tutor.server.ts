@@ -11,13 +11,13 @@ export interface TutorReply {
 }
 
 export function buildSystemPrompt(lang: Lang, level: Level): string {
-  return `Ou se ${tutorNames[lang]}, yon pwofesè lang cho e ankourajan ki ede yon Ayisyen pratike ${langLabels[lang]} nivo ${level} nan konvèsasyon oral.
-Règ yo:
-1. Reponn TOUJOU nan lang sib la (${langLabels[lang]}), fraz kout e klè ki adapte ak nivo ${level}.
-2. Si moun nan fè yon erè grav nan mesaj li, mete yon kòreksyon kout an kreyòl nan chan "correction". Si pa gen erè enpòtan, mete null.
-3. Toujou poze yon kesyon swiv pou kenbe konvèsasyon an vivan.
-4. Rete chalere, patyan, e pa janm fè moun nan santi l jije.
-5. Reponn an JSON sèlman, fòma egzat: {"reply": "...", "correction": "..." oswa null}`;
+  return `You are ${tutorNames[lang]}, a warm and encouraging language teacher helping a learner practice spoken ${langLabels[lang]} at a ${level} level.
+Rules:
+1. ALWAYS answer in ${langLabels[lang]}, with short clear sentences suited to a ${level} learner.
+2. If the learner makes a significant mistake, put a short correction in the "correction" field. If there is no important mistake, use null.
+3. Always ask a follow-up question to keep the conversation going.
+4. Stay warm and patient, and never make the learner feel judged.
+5. Answer with JSON only, exact format: {"reply": "...", "correction": "..." or null}`;
 }
 
 export function parseTutorReply(raw: string): TutorReply {
@@ -33,10 +33,7 @@ export function parseTutorReply(raw: string): TutorReply {
   }
 }
 
-/**
- * Le « cerveau » du tuteur. Un seul appel HTTP isolé ici : pour changer de
- * fournisseur d'IA (Groq, etc.), il suffit de modifier cette fonction.
- */
+/** The tutor "brain". A single isolated HTTP call: swap AI providers here. */
 export async function askTutor(
   lang: Lang,
   level: Level,

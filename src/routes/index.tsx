@@ -5,7 +5,7 @@ import { SetupScreen } from "@/components/pawol/SetupScreen";
 import { CallScreen } from "@/components/pawol/CallScreen";
 import { TextListScreen } from "@/components/pawol/TextListScreen";
 import { ReadingScreen } from "@/components/pawol/ReadingScreen";
-import { getTexts, type Lang, type Level } from "@/lib/pawol/data";
+import { DEFAULT_LANG, getTexts, LEVELS, type Level } from "@/lib/pawol/data";
 import {
   loadCompleted,
   loadPreferences,
@@ -16,9 +16,9 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
-const title = "PaWòl — Pratike anglè, fransè ak kreyòl ou";
+const title = "PaWòl — Practice speaking English out loud";
 const description =
-  "Pale ak yon pwofesè IA nan telefòn ou epi li tèks byen fò ak deteksyon pwononsyasyon. Kreye kont ou pou kenbe pwogrè w.";
+  "Talk with an AI English teacher on your phone and read texts out loud with pronunciation feedback. Create an account to keep your progress.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,13 +45,13 @@ function PawolApp() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
 
-  const [lang, setLang] = useState<Lang | null>(null);
+  const lang = DEFAULT_LANG;
   const [level, setLevel] = useState<Level | null>(null);
   const [screen, setScreen] = useState<Screen>("setup");
   const [readingIndex, setReadingIndex] = useState(0);
   const [readingKey, setReadingKey] = useState(0);
   const [completed, setCompleted] = useState<string[]>([]);
-  const [callStatus, setCallStatus] = useState("Sou entènèt");
+  const [callStatus, setCallStatus] = useState("Online");
 
   useEffect(() => {
     if (!loading && !user) void navigate({ to: "/auth" });
@@ -66,17 +66,11 @@ function PawolApp() {
     });
     void loadCompleted(user.id).then(setCompleted);
     void loadPreferences(user.id).then((prefs) => {
-      if (prefs.lang) setLang(prefs.lang);
-      if (prefs.level) setLevel(prefs.level);
+      if (prefs.level && LEVELS.some((l) => l.value === prefs.level)) setLevel(prefs.level);
     });
   }, [user]);
 
   const handleStatus = useCallback((s: string) => setCallStatus(s), []);
-
-  const chooseLang = (value: Lang) => {
-    setLang(value);
-    if (user) void savePreferences(user.id, value, level);
-  };
 
   const chooseLevel = (value: Level) => {
     setLevel(value);
@@ -84,7 +78,7 @@ function PawolApp() {
   };
 
   const markCompleted = (score: number) => {
-    if (!lang || !level || !user) return;
+    if (!level || !user) return;
     const key = textKey(lang, level, readingIndex);
     setCompleted((prev) => (prev.includes(key) ? prev : [...prev, key]));
     void saveCompleted(user.id, lang, level, readingIndex, score);
@@ -103,21 +97,15 @@ function PawolApp() {
     );
   }
 
-  const headerStatus = screen === "call" ? callStatus : "Sou entènèt";
+  const headerStatus = screen === "call" ? callStatus : "Online";
   const list = getTexts(lang, level);
   const currentText = list[readingIndex];
 
   return (
-    <PhoneFrame
-      lang={lang}
-      status={headerStatus}
-      onSelectLang={screen === "setup" ? chooseLang : undefined}
-    >
+    <PhoneFrame status={headerStatus}>
       {screen === "setup" && (
         <SetupScreen
-          lang={lang}
           level={level}
-          onLang={chooseLang}
           onLevel={chooseLevel}
           onStartCall={() => setScreen("call")}
           onStartReading={() => setScreen("textList")}
@@ -126,19 +114,19 @@ function PawolApp() {
         />
       )}
 
-      {screen === "call" && lang && level && (
+      {screen === "call" && level && (
         <CallScreen
           lang={lang}
           level={level}
           onStatusChange={handleStatus}
           onHangUp={() => {
-            setCallStatus("Sou entènèt");
+            setCallStatus("Online");
             setScreen("setup");
           }}
         />
       )}
 
-      {screen === "textList" && lang && level && (
+      {screen === "textList" && level && (
         <TextListScreen
           lang={lang}
           level={level}
@@ -152,7 +140,7 @@ function PawolApp() {
         />
       )}
 
-      {screen === "reading" && lang && level && currentText && (
+      {screen === "reading" && level && currentText && (
         <ReadingScreen
           key={readingKey}
           lang={lang}

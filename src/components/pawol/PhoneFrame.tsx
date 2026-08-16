@@ -1,15 +1,13 @@
 import type { ReactNode } from "react";
-import { LANGS, tutorNames, type Lang } from "@/lib/pawol/data";
+import { tutorNames, DEFAULT_LANG } from "@/lib/pawol/data";
 
 interface PhoneFrameProps {
-  lang: Lang | null;
   status: string;
-  onSelectLang?: ((lang: Lang) => void) | undefined;
   children: ReactNode;
 }
 
-export function PhoneFrame({ lang, status, onSelectLang, children }: PhoneFrameProps) {
-  const name = lang ? tutorNames[lang] : "Pwofesè Lila";
+export function PhoneFrame({ status, children }: PhoneFrameProps) {
+  const name = tutorNames[DEFAULT_LANG];
   const initials = name
     .split(" ")
     .map((p) => p[0])
@@ -34,23 +32,9 @@ export function PhoneFrame({ lang, status, onSelectLang, children }: PhoneFrameP
               {status}
             </p>
           </div>
-          <div className="flex gap-1.5">
-            {LANGS.map((l) => (
-              <button
-                key={l.value}
-                type="button"
-                onClick={() => onSelectLang?.(l.value)}
-                disabled={!onSelectLang}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                  lang === l.value
-                    ? "border-amber bg-amber text-ink"
-                    : "border-paper-2/25 text-ink-soft hover:border-paper-2/50"
-                } ${onSelectLang ? "cursor-pointer" : "cursor-default"}`}
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
+          <span className="rounded-full border border-amber bg-amber px-2.5 py-1 text-[11px] font-semibold text-ink">
+            English
+          </span>
         </header>
         {children}
       </div>

@@ -4,9 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
 
-const title = "Enskri sou PaWòl — Kenbe pwogrè w";
+const title = "Sign up for PaWòl — Keep your progress";
 const description =
-  "Kreye yon kont gratis pou konsève nòt ou, tèks ou fini yo ak lang w ap pratike sou PaWòl.";
+  "Create a free account to keep your scores, finished texts and level on PaWòl.";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -54,21 +54,21 @@ function AuthPage() {
         });
         if (err) throw err;
         if (!data.session) {
-          setNotice("Nou voye yon imel konfimasyon ba ou. Tcheke bwat imel ou.");
+          setNotice("We sent you a confirmation email. Please check your inbox.");
         }
       } else {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Yon erè rive.";
+      const msg = err instanceof Error ? err.message : "Something went wrong.";
       setError(
         msg.includes("Invalid login")
-          ? "Imel oswa modpas la pa bon."
+          ? "Wrong email or password."
           : msg.includes("already registered")
-            ? "Imel sa a gen yon kont deja. Konekte pito."
+            ? "This email already has an account. Please sign in instead."
             : msg.toLowerCase().includes("weak")
-              ? "Modpas sa a twò fasil pou devine. Chwazi yon lòt ki pi solid."
+              ? "That password is too easy to guess. Please choose a stronger one."
               : msg,
       );
     } finally {
@@ -83,7 +83,7 @@ function AuthPage() {
       redirect_uri: window.location.origin,
     });
     if (result.error) {
-      setError("Nou pa rive konekte ak Google. Eseye ankò.");
+      setError("We could not sign you in with Google. Please try again.");
       setBusy(false);
       return;
     }
@@ -97,7 +97,7 @@ function AuthPage() {
         <header className="bg-ink px-5 py-6 text-paper-2">
           <p className="font-display text-[26px] font-semibold">PaWòl</p>
           <p className="mt-1 text-[13px] text-ink-soft">
-            Kreye kont ou pou pwogrè w pa janm pèdi.
+            Create your account so your progress is never lost.
           </p>
         </header>
 
@@ -116,7 +116,7 @@ function AuthPage() {
                   mode === m ? "bg-ink text-paper-2" : "text-ink-2"
                 }`}
               >
-                {m === "signup" ? "Enskri" : "Konekte"}
+                {m === "signup" ? "Sign up" : "Sign in"}
               </button>
             ))}
           </div>
@@ -125,13 +125,13 @@ function AuthPage() {
             {mode === "signup" && (
               <label className="grid gap-1.5">
                 <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Non w
+                  Your name
                 </span>
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
-                  placeholder="Ex: Mirlande"
+                  placeholder="e.g. Mirlande"
                   className="rounded-xl border-2 border-line bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal"
                 />
               </label>
@@ -139,7 +139,7 @@ function AuthPage() {
 
             <label className="grid gap-1.5">
               <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Imel
+                Email
               </span>
               <input
                 type="email"
@@ -147,14 +147,14 @@ function AuthPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
-                placeholder="non@imel.com"
+                placeholder="name@email.com"
                 className="rounded-xl border-2 border-line bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal"
               />
             </label>
 
             <label className="grid gap-1.5">
               <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Modpas
+                Password
               </span>
               <input
                 type="password"
@@ -163,7 +163,7 @@ function AuthPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                placeholder="Omwen 6 karaktè"
+                placeholder="At least 6 characters"
                 className="rounded-xl border-2 border-line bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal"
               />
             </label>
@@ -184,13 +184,13 @@ function AuthPage() {
               disabled={busy}
               className="mt-1 rounded-xl bg-teal px-3 py-3.5 text-[15px] font-semibold text-primary-foreground disabled:opacity-60"
             >
-              {busy ? "Tann yon ti moman..." : mode === "signup" ? "Kreye kont mwen" : "Konekte"}
+              {busy ? "One moment..." : mode === "signup" ? "Create my account" : "Sign in"}
             </button>
           </form>
 
           <div className="my-4 flex items-center gap-3 text-[12px] text-muted-foreground">
             <span className="h-px flex-1 bg-line" />
-            oswa
+            or
             <span className="h-px flex-1 bg-line" />
           </div>
 
@@ -215,11 +215,11 @@ function AuthPage() {
                 d="M12 4.8c1.8 0 3.3.6 4.5 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0A12 12 0 0 0 1.4 6.7l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"
               />
             </svg>
-            Kontinye ak Google
+            Continue with Google
           </button>
 
           <p className="mt-5 text-center text-[12px] text-muted-foreground">
-            Done ou yo rete prive. Se sèlman ou menm ki wè pwogrè w.
+            Your data stays private. Only you can see your progress.
           </p>
         </div>
       </div>

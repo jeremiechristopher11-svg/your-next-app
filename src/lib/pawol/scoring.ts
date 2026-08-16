@@ -30,7 +30,7 @@ export function levenshtein(a: string, b: string): number {
   return d[m * width + n] ?? 0;
 }
 
-/** Aligne la transcription reconnue sur le texte cible, mot à mot. */
+/** Aligns the recognized transcript against the target text, word by word. */
 export function alignReading(targetWords: string[], transcript: string): WordStatus[] {
   const recognized = transcript.split(/\s+/).filter(Boolean);
   const statuses: WordStatus[] = targetWords.map(() => "pending");
@@ -77,7 +77,7 @@ export function computeScore(statuses: WordStatus[]): number {
 }
 
 export function scoreComment(score: number): string {
-  if (score >= 85) return "Trè byen! Pwononsyasyon ou klè.";
-  if (score >= 60) return "Byen fèt, kontinye pratike chak jou.";
-  return "Kontinye eseye, ou ap pwogrese chak fwa.";
+  if (score >= 85) return "Excellent! Your pronunciation is clear.";
+  if (score >= 60) return "Well done, keep practicing every day.";
+  return "Keep going, you improve every time.";
 }
