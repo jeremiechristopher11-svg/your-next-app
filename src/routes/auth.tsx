@@ -189,8 +189,9 @@ function AuthPage() {
 
           <form onSubmit={submit} noValidate className="grid gap-3">
             {mode === "signup" && (
-              <div className="grid grid-cols-2 gap-2">
-                <label className="grid gap-1.5">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="grid min-w-0 gap-1.5">
+
                   <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
                     First name
                   </span>
@@ -201,15 +202,16 @@ function AuthPage() {
                     maxLength={60}
                     aria-invalid={!!fieldErrors.firstName}
                     placeholder="e.g. Mirlande"
-                    className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                    className={`w-full min-w-0 rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none transition-colors focus:border-teal ${
                       fieldErrors.firstName ? "border-signal" : "border-line"
                     }`}
+
                   />
                   {fieldErrors.firstName && (
                     <span className="text-[12.5px] text-signal">{fieldErrors.firstName}</span>
                   )}
                 </label>
-                <label className="grid gap-1.5">
+                <label className="grid min-w-0 gap-1.5">
                   <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
                     Last name
                   </span>
@@ -220,9 +222,10 @@ function AuthPage() {
                     maxLength={60}
                     aria-invalid={!!fieldErrors.lastName}
                     placeholder="e.g. Pierre"
-                    className={`rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal ${
+                    className={`w-full min-w-0 rounded-xl border-2 bg-paper-2 px-3.5 py-3 text-[15px] text-ink outline-none transition-colors focus:border-teal ${
                       fieldErrors.lastName ? "border-signal" : "border-line"
                     }`}
+
                   />
                   {fieldErrors.lastName && (
                     <span className="text-[12.5px] text-signal">{fieldErrors.lastName}</span>
