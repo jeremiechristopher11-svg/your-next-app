@@ -60,9 +60,11 @@ function PawolApp() {
   useEffect(() => {
     if (!user) return;
     const meta = user.user_metadata as { display_name?: string; full_name?: string } | undefined;
+    const rawName = meta?.display_name ?? meta?.full_name ?? "";
+    const cleanName = rawName.trim().slice(0, 60);
     void supabase.from("profiles").upsert({
       id: user.id,
-      display_name: meta?.display_name ?? meta?.full_name ?? null,
+      display_name: cleanName.length >= 2 ? cleanName : null,
     });
     void loadCompleted(user.id).then(setCompleted);
     void loadPreferences(user.id).then((prefs) => {
