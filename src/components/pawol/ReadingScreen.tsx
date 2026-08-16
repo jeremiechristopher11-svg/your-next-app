@@ -126,7 +126,7 @@ export function ReadingScreen({
   const progress = words.length ? (readCount / words.length) * 100 : 0;
   const teacherFirstName = tutorNames[lang].split(" ").slice(-1)[0];
   const problems = statuses
-    .map((s, i) => ({ s, w: words[i] ?? "" }))
+    .map((s, i) => ({ s, w: words[i] ?? "", said: heard[i] ?? null }))
     .filter((x) => x.s === "mispronounced" || x.s === "missed");
 
   return (
