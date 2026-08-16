@@ -1,4 +1,4 @@
-import { getTexts, PASS_SCORE, type Lang, type Level } from "@/lib/pawol/data";
+import { categoryRanges, getTexts, PASS_SCORE, type Lang, type Level } from "@/lib/pawol/data";
 import { textKey } from "@/lib/pawol/progress";
 
 interface TextListScreenProps {
