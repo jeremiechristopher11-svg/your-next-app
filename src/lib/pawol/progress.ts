@@ -72,3 +72,19 @@ export async function loadPreferences(
     level: (data?.preferred_level as Level | null) ?? null,
   };
 }
+
+/** Loads every score the user has, keyed by lang|level|index. */
+export async function loadScores(userId: string): Promise<Record<string, number>> {
+  const { data, error } = await supabase
+    .from("reading_progress")
+    .select("lang, level, text_index, score")
+    .eq("user_id", userId);
+  if (error || !data) return {};
+  const out: Record<string, number> = {};
+  for (const row of data) {
+    const key = `${row.lang}|${row.level}|${row.text_index}`;
+    const value = row.score ?? 0;
+    if (value > (out[key] ?? -1)) out[key] = value;
+  }
+  return out;
+}
