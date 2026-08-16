@@ -72,7 +72,9 @@ function AuthPage() {
           ? "Imel oswa modpas la pa bon."
           : msg.includes("already registered")
             ? "Imel sa a gen yon kont deja. Konekte pito."
-            : msg,
+            : msg.toLowerCase().includes("weak")
+              ? "Modpas sa a twò fasil pou devine. Chwazi yon lòt ki pi solid."
+              : msg,
       );
     } finally {
       setBusy(false);
