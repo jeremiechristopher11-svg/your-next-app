@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { PhoneFrame } from "@/components/pawol/PhoneFrame";
 import { SetupScreen } from "@/components/pawol/SetupScreen";
@@ -6,11 +6,19 @@ import { CallScreen } from "@/components/pawol/CallScreen";
 import { TextListScreen } from "@/components/pawol/TextListScreen";
 import { ReadingScreen } from "@/components/pawol/ReadingScreen";
 import { getTexts, type Lang, type Level } from "@/lib/pawol/data";
-import { loadCompleted, saveCompleted, textKey } from "@/lib/pawol/progress";
+import {
+  loadCompleted,
+  loadPreferences,
+  saveCompleted,
+  savePreferences,
+  textKey,
+} from "@/lib/pawol/progress";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 const title = "PaWòl — Pratike anglè, fransè ak kreyòl ou";
 const description =
-  "Pale ak yon pwofesè IA nan telefòn ou epi li tèks byen fò ak deteksyon pwononsyasyon. Gratis nèt, san kont.";
+  "Pale ak yon pwofesè IA nan telefòn ou epi li tèks byen fò ak deteksyon pwononsyasyon. Kreye kont ou pou kenbe pwogrè w.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,6 +42,9 @@ export const Route = createFileRoute("/")({
 type Screen = "setup" | "call" | "textList" | "reading";
 
 function PawolApp() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+
   const [lang, setLang] = useState<Lang | null>(null);
   const [level, setLevel] = useState<Level | null>(null);
   const [screen, setScreen] = useState<Screen>("setup");
@@ -43,21 +54,49 @@ function PawolApp() {
   const [callStatus, setCallStatus] = useState("Sou entènèt");
 
   useEffect(() => {
-    setCompleted(loadCompleted());
-  }, []);
+    if (!loading && !user) void navigate({ to: "/auth" });
+  }, [loading, user, navigate]);
+
+  useEffect(() => {
+    if (!user) return;
+    void loadCompleted(user.id).then(setCompleted);
+    void loadPreferences(user.id).then((prefs) => {
+      if (prefs.lang) setLang(prefs.lang);
+      if (prefs.level) setLevel(prefs.level);
+    });
+  }, [user]);
 
   const handleStatus = useCallback((s: string) => setCallStatus(s), []);
 
-  const markCompleted = () => {
-    if (!lang || !level) return;
-    const key = textKey(lang, level, readingIndex);
-    setCompleted((prev) => {
-      if (prev.includes(key)) return prev;
-      const next = [...prev, key];
-      saveCompleted(next);
-      return next;
-    });
+  const chooseLang = (value: Lang) => {
+    setLang(value);
+    if (user) void savePreferences(user.id, value, level);
   };
+
+  const chooseLevel = (value: Level) => {
+    setLevel(value);
+    if (user) void savePreferences(user.id, lang, value);
+  };
+
+  const markCompleted = (score: number) => {
+    if (!lang || !level || !user) return;
+    const key = textKey(lang, level, readingIndex);
+    setCompleted((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    void saveCompleted(user.id, lang, level, readingIndex, score);
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    void navigate({ to: "/auth" });
+  };
+
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-ink">
+        <p className="font-display text-[18px] text-paper-2">PaWòl</p>
+      </div>
+    );
+  }
 
   const headerStatus = screen === "call" ? callStatus : "Sou entènèt";
   const list = getTexts(lang, level);
@@ -67,16 +106,18 @@ function PawolApp() {
     <PhoneFrame
       lang={lang}
       status={headerStatus}
-      onSelectLang={screen === "setup" ? setLang : undefined}
+      onSelectLang={screen === "setup" ? chooseLang : undefined}
     >
       {screen === "setup" && (
         <SetupScreen
           lang={lang}
           level={level}
-          onLang={setLang}
-          onLevel={setLevel}
+          onLang={chooseLang}
+          onLevel={chooseLevel}
           onStartCall={() => setScreen("call")}
           onStartReading={() => setScreen("textList")}
+          onSignOut={signOut}
+          userLabel={user.email ?? ""}
         />
       )}
 
