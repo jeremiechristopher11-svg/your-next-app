@@ -142,11 +142,11 @@ export function finalizeReadingAlignment(
     const previous = matched[i - 1] ?? -1;
     const next = matched[i] ?? targetWords.length;
     const gap = next - previous - 1;
-    if (gap < 1 || gap > 2) continue;
+    if (gap < 1 || gap > 3) continue;
 
     for (let index = previous + 1; index < next; index++) {
       const normalized = normalizeWord(targetWords[index] ?? "");
-      if (normalized.length <= 4) statuses[index] = "correct";
+      if (normalized.length <= 5) statuses[index] = "correct";
     }
   }
 
